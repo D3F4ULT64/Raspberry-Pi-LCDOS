@@ -1,3 +1,4 @@
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -8,7 +9,46 @@ VERSION = "2.1 Alpha 1"
 WIDTH = 500
 HEIGHT = 350
 VISIBLE_APPS = 6
+PROJECT_DIR = Path(__file__).resolve().parent
+CONFIG_FILE = PROJECT_DIR / "config.json"
 APP_DIR = Path.home() / "lcd_os" / "apps"
+
+
+def run_boot_animation():
+    """Run the optional I2C LCD boot animation before opening the launcher."""
+    try:
+        config = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        # Keep the default boot experience when the config file is unavailable.
+        config = {}
+
+    if not config.get("boot_animation", True):
+        return
+
+    try:
+        import boot
+    except Exception as error:
+        print(f"Boot animation unavailable: {error}", file=sys.stderr)
+        return
+
+    try:
+        boot.boot_animation(sound=config.get("boot_sound", True))
+    except Exception as error:
+        print(f"Boot animation unavailable: {error}", file=sys.stderr)
+    finally:
+        # Release I2C and GPIO resources before the launcher or an app uses them.
+        try:
+            boot.lcd.close(clear=True)
+        except Exception:
+            try:
+                boot.lcd.clear()
+            except Exception:
+                pass
+
+        try:
+            boot.buzzer.close()
+        except Exception:
+            pass
 
 
 def load_apps():
@@ -94,6 +134,10 @@ def launch_app(app_path):
 apps = load_apps()
 selected = 0
 status_message = ""
+
+# Show the hardware LCD boot sequence before initializing the Pygame launcher.
+run_boot_animation()
+
 screen, font, small, clock = create_display()
 running = True
 
