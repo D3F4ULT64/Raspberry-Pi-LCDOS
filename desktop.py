@@ -334,6 +334,7 @@ def run():
         except OSError as error:
             status = f"Could not launch app: {error}"
         pygame.init()
+        pygame.key.start_text_input()
         screen = pygame.display.set_mode((WIDTH, HEIGHT))
         pygame.display.set_caption(f"LCDOS v{VERSION}")
         clock = pygame.time.Clock()
