@@ -61,6 +61,10 @@ def draw():
 
     y = 80
 
+    if not apps:
+        label = small.render("No apps found in ~/lcd_os/apps", True, (220, 220, 220))
+        screen.blit(label, (40, y))
+
     for i, app in enumerate(apps):
 
         if i == selected:
@@ -115,23 +119,17 @@ while running:
         elif event.type == pygame.KEYDOWN:
 
             # Move Up
-            if event.key == pygame.K_UP:
+            if event.key == pygame.K_UP and apps:
 
-                selected -= 1
-
-                if selected < 0:
-                    selected = len(apps) - 1
+                selected = (selected - 1) % len(apps)
 
             # Move Down
-            elif event.key == pygame.K_DOWN:
+            elif event.key == pygame.K_DOWN and apps:
 
-                selected += 1
-
-                if selected >= len(apps):
-                    selected = 0
+                selected = (selected + 1) % len(apps)
 
             # Launch App
-            elif event.key == pygame.K_RETURN:
+            elif event.key == pygame.K_RETURN and apps:
 
                 app = APP_DIR / (apps[selected] + ".py")
 
