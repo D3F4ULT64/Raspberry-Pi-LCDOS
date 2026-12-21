@@ -19,6 +19,7 @@ font = pygame.font.SysFont(None, 34)
 small = pygame.font.SysFont(None, 24)
 
 clock = pygame.time.Clock()
+VISIBLE_APPS = 6
 
 # --------------------------
 # Apps
@@ -60,12 +61,14 @@ def draw():
     )
 
     y = 80
+    visible_start = max(0, min(selected - VISIBLE_APPS + 1, len(apps) - VISIBLE_APPS))
 
     if not apps:
         label = small.render("No apps found in ~/lcd_os/apps", True, (220, 220, 220))
         screen.blit(label, (40, y))
 
-    for i, app in enumerate(apps):
+    for i in range(visible_start, min(visible_start + VISIBLE_APPS, len(apps))):
+        app = apps[i]
 
         if i == selected:
 
@@ -85,22 +88,21 @@ def draw():
 
         screen.blit(label,(40,y))
 
-        y += 35
+        y += 32
 
-    help1 = small.render(
-        "ENTER = Launch",
-        True,
-        (150,150,150)
-    )
+    if apps:
+        range_text = small.render(
+            f"Apps {visible_start + 1}-{min(visible_start + VISIBLE_APPS, len(apps))} of {len(apps)}",
+            True,
+            (150,150,150)
+        )
+        screen.blit(range_text, (20, 275))
 
-    help2 = small.render(
-        "ESC = Exit",
-        True,
-        (150,150,150)
-    )
+    help1 = small.render("UP/DOWN = Move   ENTER = Launch", True, (150,150,150))
+    help2 = small.render("ESC = Exit", True, (150,150,150))
 
-    screen.blit(help1,(20,310))
-    screen.blit(help2,(300,310))
+    screen.blit(help1, (20, 310))
+    screen.blit(help2, (370, 310))
 
     pygame.display.flip()
     # --------------------------
