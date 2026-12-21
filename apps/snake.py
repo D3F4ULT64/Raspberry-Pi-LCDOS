@@ -20,6 +20,7 @@ pygame.joystick.init()
 if pygame.joystick.get_count() == 0:
     lcd.clear()
     lcd.write_string("No Controller")
+    lcd.close(clear=True)
     pygame.quit()
     raise SystemExit("Snake requires a connected game controller.")
 
@@ -139,7 +140,13 @@ while True:
 
     while running:
 
-        pygame.event.pump()
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT or (
+                event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE
+            ):
+                lcd.close(clear=True)
+                pygame.quit()
+                raise SystemExit
 
         # -------- D-Pad --------
 
@@ -255,7 +262,13 @@ while True:
 
     while True:
 
-        pygame.event.pump()
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT or (
+                event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE
+            ):
+                lcd.close(clear=True)
+                pygame.quit()
+                raise SystemExit
 
         # A = Restart
         if controller.get_button(0):
@@ -265,7 +278,7 @@ while True:
 
         # B = Quit
         if controller.get_button(1):
-            lcd.clear()
+            lcd.close(clear=True)
             pygame.quit()
             raise SystemExit
 
