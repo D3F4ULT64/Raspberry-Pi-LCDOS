@@ -66,7 +66,9 @@ def safe_calculate(expression):
         else:
             raise ValueError("Only basic arithmetic is allowed")
 
-        if isinstance(value, (int, float)) and (not math.isfinite(value) or abs(value) > 1e15):
+        if isinstance(value, int) and abs(value) > 1e15:
+            raise ValueError("Result is too large")
+        if isinstance(value, float) and (not math.isfinite(value) or abs(value) > 1e15):
             raise ValueError("Result is too large")
         return value
 
@@ -255,6 +257,9 @@ def run():
             target = (terminal_cwd / target_text).expanduser() if target_text else HOME_DIR
             try:
                 target = target.resolve()
+                system_dir = ROOT_DIR.resolve()
+                if target == system_dir or system_dir in target.parents:
+                    raise PermissionError("LCDOS system folder is managed by the OS. Use LCDOS > Check for Updates.")
                 if not target.is_dir():
                     raise NotADirectoryError(str(target))
                 terminal_cwd = target
