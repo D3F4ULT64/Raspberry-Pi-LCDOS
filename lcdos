@@ -7,7 +7,7 @@ from pathlib import Path
 LCDOS_DIR = Path.home() / "lcd_os"
 APPS_DIR = LCDOS_DIR / "apps"
 sys.path.insert(0, str(LCDOS_DIR))
-VERSION = "2.1 Alpha 1"
+VERSION = "3.0 GUI Alpha"
 
 
 def available_apps():
