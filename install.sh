@@ -15,6 +15,7 @@ python3 \
 python3-pygame \
 python3-rplcd \
 python3-gpiozero \
+git \
 i2c-tools
 
 
