@@ -237,24 +237,28 @@ def run():
             return
 
         if terminal_mode == "python":
-            output = io.StringIO()
-            try:
+            terminal_busy = True
+
+            def python_worker():
+                output = io.StringIO()
                 try:
-                    parsed = ast.parse(command, mode="eval")
-                except SyntaxError:
-                    parsed = None
-                with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
-                    if parsed is not None:
-                        value = eval(compile(parsed, "<lcdos-python>", "eval"), python_namespace)
-                        if value is not None:
-                            print(repr(value))
-                    else:
-                        exec(compile(command, "<lcdos-python>", "exec"), python_namespace)
-            except Exception as error:
-                print(f"{type(error).__name__}: {error}", file=output)
-            result = output.getvalue().strip()
-            if result:
-                add_terminal(result)
+                    try:
+                        parsed = ast.parse(command, mode="eval")
+                    except SyntaxError:
+                        parsed = None
+                    with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+                        if parsed is not None:
+                            value = eval(compile(parsed, "<lcdos-python>", "eval"), python_namespace)
+                            if value is not None:
+                                print(repr(value))
+                        else:
+                            exec(compile(command, "<lcdos-python>", "exec"), python_namespace)
+                except Exception as error:
+                    print(f"{type(error).__name__}: {error}", file=output)
+                result = output.getvalue().strip() or "Command finished."
+                results.put(("terminal", result[-12000:]))
+
+            threading.Thread(target=python_worker, daemon=True).start()
             return
 
         # Keep cd changes between commands, while hiding the OS directory from the
