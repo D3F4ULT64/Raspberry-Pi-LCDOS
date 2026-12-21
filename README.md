@@ -1,40 +1,57 @@
-# LCD OS
+# LCDOS
 
-LCD OS is a small Raspberry Pi project built around a 16×2 I²C character LCD. It provides a boot display, a Pygame launcher, and a collection of small utilities and games.
+**LCDOS v3.0 GUI Alpha** is a lightweight desktop environment for Raspberry Pi. It combines a Pygame graphical desktop with a 16×2 I²C character LCD boot display and a collection of classic utilities.
 
-The intended setup starts LCD OS automatically when the Raspberry Pi boots into its console environment, taking over that session. The boot/autostart configuration is system-specific; this repository contains the LCD OS application itself.
+## v3.0 GUI Alpha
 
-## Features
-- 16×2 I²C LCD output through a PCF8574 I²C backpack.
-- Boot and application launch animations with an optional buzzer.
-- Pygame application launcher.
-- Included apps: calculator, car, clock, dice, monitor, network status, snake, stopwatch, system info, and timer.
-- A command-line app launcher (`lcdos`) for launching individual apps.
+The desktop provides five main entry points:
+
+- **Terminal** — run shell commands or switch to the Python console with `/python`. Use `/shell` to return to shell mode and `/help` to see terminal commands.
+- **Notepad** — edit text files and save with `Ctrl+S`. New notes are saved as `~/Documents/Untitled.txt`.
+- **Calculator** — basic arithmetic with keyboard input or the on-screen keys. Expressions are evaluated using a restricted arithmetic parser.
+- **File Manager** — browse your home folder, open text files in Notepad, and navigate folders. The LCDOS installation directory is hidden from this view.
+- **LCDOS System Centre** — launch the classic LCDOS utilities or check for updates from GitHub. After an update is downloaded, restart LCDOS to load the new version.
+
+The GUI is an alpha release. The Terminal runs user-entered shell commands with the current user's permissions; only run commands you understand.
 
 ## Hardware
+
 - Raspberry Pi (project target: Raspberry Pi 5)
 - 16×2 character LCD with PCF8574 I²C backpack
 - Optional buzzer connected to GPIO 18
-- Optional game controller for Snake
+- Keyboard and a graphical display for the desktop
 
 **Wiring note:** Raspberry Pi GPIO uses 3.3V logic. Ensure the LCD backpack's SDA/SCL signals are safe for 3.3V GPIO; do not connect 5V I²C pull-ups directly to the Pi's GPIO pins.
 
 ## Requirements
+
 - Raspberry Pi OS
 - Python 3
-- I²C enabled in Raspberry Pi configuration
-- Python packages: `pygame`, `RPLCD`, and `gpiozero`
-- I²C LCD address configured as `0x27` by default
+- Pygame
+- RPLCD
+- gpiozero
+- Git (for the in-app updater)
+- I²C enabled for the character LCD
+
+Install the system packages with:
+
+```bash
+sudo apt update
+sudo apt install -y python3 python3-pygame python3-rplcd python3-gpiozero git i2c-tools
+```
 
 Check the detected I²C address with:
+
 ```bash
 sudo i2cdetect -y 1
 ```
 
-If your backpack uses a different address, update the LCD initialization in the relevant source files. The current code defaults to `0x27`.
+The default LCD address is `0x27`. Update `boot.py` if your backpack uses a different address.
 
 ## Installation
-Clone the repository into the expected project directory:
+
+Clone the project into its standard installation directory:
+
 ```bash
 git clone https://github.com/D3F4ULT64/Raspberry-Pi-LCDOS.git ~/lcd_os
 cd ~/lcd_os
@@ -42,18 +59,46 @@ chmod +x install.sh
 ./install.sh
 ```
 
-The installer prepares system packages and installs the `lcdos` command. Review `install.sh` before running it; it uses `sudo` to install system packages and the launcher.
+The installer prepares system packages and installs the `lcdos` command for launching individual classic utilities.
 
-## Starting LCD OS
-Start the graphical launcher with:
+## Starting LCDOS
+
+Start the GUI desktop with:
+
 ```bash
-cd ~/lcd_os
-python3 main.py
+python3 ~/lcd_os/main.py
 ```
 
-When your Pi is configured to launch LCD OS from its console boot session, it starts automatically and takes over that console. The exact autostart mechanism depends on your Raspberry Pi OS setup and is not configured by this repository's installer.
+When Raspberry Pi OS is configured to start LCDOS automatically, this is the entry point to run for the desktop session. The repository does not silently replace the Raspberry Pi OS boot process; configure your own console or desktop autostart method.
 
-To launch an individual app from a terminal:
+## Updating from inside LCDOS
+
+You do **not** need to open the LCDOS installation folder in the File Manager.
+
+1. Open **LCDOS** on the desktop.
+2. Select **Check for Updates** in System Centre.
+3. Wait for the result message.
+4. Restart LCDOS after an update has been downloaded.
+
+The updater runs Git inside the installation directory internally. It requires the project to have been installed with Git using the clone instructions above and requires network access.
+
+## Classic utilities
+
+Choose **LCDOS → Classic Apps** to open the existing utilities, including:
+
+- Calculator
+- Car
+- Clock
+- Dice
+- System information
+- Monitor
+- Network status
+- Snake
+- Stopwatch
+- Timer
+
+You can also launch an individual utility from a terminal using the installed command:
+
 ```bash
 lcdos clock
 lcdos monitor
@@ -67,38 +112,30 @@ lcdos info
 
 The timer accepts a number of seconds or a `minutes:seconds` value.
 
-## Included apps
-
-| App | What it does | Controls |
-| --- | --- | --- |
-| Calculator | Evaluates basic arithmetic (`+`, `-`, `*`, `/`, `%`), parentheses, and decimals without using `eval`. | Type an expression; Enter calculates, Backspace deletes, `C` clears, Esc exits. |
-| Dice | Rolls one or two six-sided dice. | `1` or `2` selects the number of dice; Space or Enter rolls. |
-| Network | Shows the Pi's local IP address and Wi-Fi name. Wi-Fi name detection uses `iwgetid` when installed. | `R` refreshes; automatic refresh every 15 seconds. |
-| System Info | Shows CPU temperature, memory usage, and system uptime. | Space or Left/Right changes the page. |
-
-The launcher automatically lists Python files in `apps/`, so new apps placed there appear in the menu without changing the boot setup. When an app is opened, the launcher releases its Pygame display first and restores it after the app exits. Apps close their LCD connection during normal shutdown.
-
 ## Project layout
+
 ```text
 lcd_os/
-├── apps/          # LCD OS apps
-├── lcd/           # Basic LCD driver wrapper
-├── system/        # Shared LCD display helpers and animations
-├── boot.py        # Boot and app animations
-├── config.json    # Project configuration values
-├── install.sh     # Installer
-├── lcdos          # Command-line app launcher
-└── main.py        # Pygame launcher
+├── apps/                 # Classic LCDOS utilities
+├── boot.py               # 16×2 LCD boot animation
+├── classic_launcher.py   # Classic app launcher
+├── config.json           # LCDOS configuration
+├── desktop.py            # v3.0 GUI desktop and built-in apps
+├── install.sh            # Installer
+├── lcd/                  # Basic LCD driver wrapper
+├── lcdos                 # Command-line classic app launcher
+├── main.py               # Main GUI startup
+└── system/               # Shared LCD display helpers
 ```
 
-## Configuration
-The current `config.json` documents the project's default version, LCD dimensions/address, buzzer GPIO, and launcher dimensions. Some modules currently initialize the LCD directly with these defaults, so changing `config.json` alone does not yet reconfigure every module.
-
 ## Troubleshooting
+
 - **LCD shows blocks or no text:** check power, contrast, I²C enablement, wiring, and the address reported by `i2cdetect`.
-- **I²C device is not detected:** check SDA/SCL connections and the Pi's I²C configuration.
-- **Pygame window does not appear:** verify that the session has a working display and that Pygame is installed.
-- **Buzzer is not present:** apps should be run without relying on buzzer feedback; check GPIO 18 wiring if you use one.
+- **No buzzer sound:** the buzzer is optional; check GPIO 18 wiring and `boot_sound` in `config.json`.
+- **The desktop does not appear:** run `python3 ~/lcd_os/main.py` from a graphical session and check that Pygame is installed.
+- **In-app update fails:** verify that LCDOS was installed with `git clone`, that Git is installed, and that the Pi has internet access.
+- **Notepad cannot save:** check that your home folder is writable.
 
 ## License
-This project is licensed under the MIT License. See [LICENSE](LICENSE).
+
+MIT. See [LICENSE](LICENSE).
