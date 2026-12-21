@@ -6,10 +6,10 @@
 
 The desktop provides five main entry points:
 
-- **Terminal** — run shell commands or switch to the Python console with `/python`. Use `/shell` to return to shell mode and `/help` to see terminal commands.
+- **Terminal** — run shell commands or switch to the Python console with `/python`. Use `/shell` to return to shell mode and `/help` to see terminal commands. It starts in your home folder and prevents changing into the protected LCDOS installation folder.
 - **Notepad** — edit text files and save with `Ctrl+S`. New notes are saved as `~/Documents/Untitled.txt`.
 - **Calculator** — basic arithmetic with keyboard input or the on-screen keys. Expressions are evaluated using a restricted arithmetic parser.
-- **File Manager** — browse your home folder, open text files in Notepad, and navigate folders. The LCDOS installation directory is hidden from this view.
+- **File Manager** — browse your home folder, open text files in Notepad, and navigate folders. The LCDOS installation directory is hidden and cannot be entered from this view.
 - **LCDOS System Centre** — launch the classic LCDOS utilities or check for updates from GitHub. After an update is downloaded, restart LCDOS to load the new version.
 
 The GUI is an alpha release. The Terminal runs user-entered shell commands with the current user's permissions; only run commands you understand.
