@@ -26,6 +26,19 @@ def clear():
     lcd.clear()
 
 
+def shutdown():
+    """Clear the LCD and close its I2C connection."""
+    try:
+        lcd.close(clear=True)
+    except Exception:
+        # Keep shutdown best-effort so an LCD communication hiccup does not
+        # prevent the Pygame app from exiting.
+        try:
+            lcd.clear()
+        except Exception:
+            pass
+
+
 def write(top="", bottom=""):
     """Write two lines to the LCD."""
 
