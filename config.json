@@ -1,0 +1,11 @@
+{
+    "version": "2.0 Alpha 1",
+    "boot_animation": true,
+    "boot_sound": true,
+    "lcd_address": "0x27",
+    "lcd_rows": 2,
+    "lcd_cols": 16,
+    "buzzer_pin": 18,
+    "launcher_width": 500,
+    "launcher_height": 350
+}

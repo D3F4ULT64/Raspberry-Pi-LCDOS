@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+
+import sys
+import subprocess
+from pathlib import Path
+
+# --------------------------
+# LCD OS Folder
+# --------------------------
+
+LCDOS = Path.home() / "lcd_os"
+APPS = LCDOS / "apps"
+
+# Allow importing boot.py
+sys.path.insert(0, str(LCDOS))
+
+# --------------------------
+# Boot Animation
+# --------------------------
+
+try:
+    from boot import app_animation
+except ImportError:
+    def app_animation(name):
+        pass
+
+# --------------------------
+# Find Apps
+# --------------------------
+
+apps = {
+    app.stem: app
+    for app in APPS.glob("*.py")
+}
+
+# --------------------------
+# No App
+# --------------------------
+
+if len(sys.argv) < 2:
+
+    print("LCD OS v1.0")
+    print()
+
+    print("Available apps:")
+
+    for app in sorted(apps):
+        print("  " + app)
+
+    print()
+
+    print("Usage:")
+    print("  lcdos <app> [arguments]")
+
+    sys.exit(1)
+
+# --------------------------
+# App Name
+# --------------------------
+
+app = sys.argv[1]
+
+# --------------------------
+# Unknown App
+# --------------------------
+
+if app not in apps:
+
+    print(f"Unknown app: {app}")
+    print()
+
+    print("Available apps:")
+
+    for a in sorted(apps):
+        print("  " + a)
+
+    sys.exit(1)
+
+# --------------------------
+# Launch Animation
+# --------------------------
+
+try:
+    app_animation(app.capitalize())
+except:
+    pass
+
+# --------------------------
+# Launch App
+# --------------------------
+
+subprocess.run([
+    "python3",
+    str(apps[app]),
+    *sys.argv[2:]
+])
