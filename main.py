@@ -1,158 +1,128 @@
-import pygame
 import subprocess
-from pathlib import Path
 import sys
+from pathlib import Path
 
-# --------------------------
-# Settings
-# --------------------------
+import pygame
 
-pygame.init()
-
+VERSION = "2.1 Alpha 1"
 WIDTH = 500
 HEIGHT = 350
-
-screen = pygame.display.set_mode((WIDTH, HEIGHT))
-pygame.display.set_caption("LCD OS v2.0")
-
-font = pygame.font.SysFont(None, 34)
-small = pygame.font.SysFont(None, 24)
-
-clock = pygame.time.Clock()
 VISIBLE_APPS = 6
-
-# --------------------------
-# Apps
-# --------------------------
-
 APP_DIR = Path.home() / "lcd_os" / "apps"
 
-apps = sorted(
-    app.stem
-    for app in APP_DIR.glob("*.py")
-)
 
-selected = 0
-
-running = True
-
-# --------------------------
-# Draw
-# --------------------------
-
-def draw():
-
-    screen.fill((30, 30, 30))
-
-    title = font.render(
-        "LCD OS v2.0",
-        True,
-        (255, 255, 255)
+def load_apps():
+    return sorted(
+        path.stem
+        for path in APP_DIR.glob("*.py")
+        if path.is_file() and not path.stem.startswith("_")
     )
 
-    screen.blit(title, (20, 15))
 
-    pygame.draw.line(
-        screen,
-        (120,120,120),
-        (20,55),
-        (470,55),
-        2
-    )
+def create_display():
+    pygame.init()
+    display = pygame.display.set_mode((WIDTH, HEIGHT))
+    pygame.display.set_caption(f"LCD OS v{VERSION}")
+    title_font = pygame.font.SysFont(None, 34)
+    item_font = pygame.font.SysFont(None, 24)
+    tick_clock = pygame.time.Clock()
+    return display, title_font, item_font, tick_clock
 
-    y = 80
+
+def draw(display, title_font, item_font, apps, selected, status_message):
+    display.fill((30, 30, 30))
+    title = title_font.render(f"LCD OS v{VERSION}", True, (255, 255, 255))
+    display.blit(title, (20, 15))
+
+    pygame.draw.line(display, (120, 120, 120), (20, 55), (470, 55), 2)
     visible_start = max(0, min(selected - VISIBLE_APPS + 1, len(apps) - VISIBLE_APPS))
 
     if not apps:
-        label = small.render("No apps found in ~/lcd_os/apps", True, (220, 220, 220))
-        screen.blit(label, (40, y))
+        label = item_font.render("No apps found in ~/lcd_os/apps", True, (220, 220, 220))
+        display.blit(label, (40, 80))
 
-    for i in range(visible_start, min(visible_start + VISIBLE_APPS, len(apps))):
-        app = apps[i]
-
-        if i == selected:
-
-            color = (255,255,0)
-            text = "> " + app
-
-        else:
-
-            color = (220,220,220)
-            text = "  " + app
-
-        label = small.render(
-            text,
+    y = 80
+    for index in range(visible_start, min(visible_start + VISIBLE_APPS, len(apps))):
+        name = apps[index]
+        is_selected = index == selected
+        label_text = ("> " if is_selected else "  ") + name
+        label = item_font.render(
+            label_text,
             True,
-            color
+            (255, 255, 0) if is_selected else (220, 220, 220),
         )
-
-        screen.blit(label,(40,y))
-
+        display.blit(label, (40, y))
         y += 32
 
     if apps:
-        range_text = small.render(
+        range_text = item_font.render(
             f"Apps {visible_start + 1}-{min(visible_start + VISIBLE_APPS, len(apps))} of {len(apps)}",
             True,
-            (150,150,150)
+            (150, 150, 150),
         )
-        screen.blit(range_text, (20, 275))
+        display.blit(range_text, (20, 275))
 
-    help1 = small.render("UP/DOWN = Move   ENTER = Launch", True, (150,150,150))
-    help2 = small.render("ESC = Exit", True, (150,150,150))
+    if status_message:
+        display.blit(item_font.render(status_message[:42], True, (255, 170, 100)), (20, 246))
 
-    screen.blit(help1, (20, 310))
-    screen.blit(help2, (370, 310))
-
+    display.blit(item_font.render("UP/DOWN = Move   ENTER = Launch", True, (150, 150, 150)), (20, 310))
+    display.blit(item_font.render("ESC = Exit", True, (150, 150, 150)), (370, 310))
     pygame.display.flip()
-    # --------------------------
-# Main Loop
-# --------------------------
 
-while running:
 
-    draw()
+def launch_app(app_path):
+    # Release SDL's framebuffer/DRM display before starting another Pygame
+    # process. iconify() only makes sense in a desktop window manager and can
+    # leave console/framebuffer sessions stuck.
+    pygame.quit()
+    try:
+        return subprocess.run(
+            [sys.executable, str(app_path)],
+            cwd=str(APP_DIR.parent),
+            check=False,
+        ).returncode
+    except OSError as error:
+        print(f"Could not launch {app_path.name}: {error}", file=sys.stderr)
+        return -1
+    finally:
+        # Restore LCD OS even when the app exits with an error.
+        global screen, font, small, clock
+        screen, font, small, clock = create_display()
+        pygame.event.clear()
 
-    for event in pygame.event.get():
 
-        if event.type == pygame.QUIT:
-            running = False
+apps = load_apps()
+selected = 0
+status_message = ""
+screen, font, small, clock = create_display()
+running = True
 
-        elif event.type == pygame.KEYDOWN:
+try:
+    while running:
+        draw(screen, font, small, apps, selected, status_message)
 
-            # Move Up
-            if event.key == pygame.K_UP and apps:
-
-                selected = (selected - 1) % len(apps)
-
-            # Move Down
-            elif event.key == pygame.K_DOWN and apps:
-
-                selected = (selected + 1) % len(apps)
-
-            # Launch App
-            elif event.key == pygame.K_RETURN and apps:
-
-                app = APP_DIR / (apps[selected] + ".py")
-
-                # Hide launcher while app runs
-                pygame.display.iconify()
-
-                subprocess.run([
-                    "python3",
-                    str(app)
-                ])
-
-                # Bring launcher back
-                screen = pygame.display.set_mode((WIDTH, HEIGHT))
-                pygame.display.set_caption("LCD OS v2.0")
-
-            # Exit LCD OS
-            elif event.key == pygame.K_ESCAPE:
-
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
                 running = False
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_UP and apps:
+                    selected = (selected - 1) % len(apps)
+                    status_message = ""
+                elif event.key == pygame.K_DOWN and apps:
+                    selected = (selected + 1) % len(apps)
+                    status_message = ""
+                elif event.key == pygame.K_RETURN and apps:
+                    app_path = APP_DIR / (apps[selected] + ".py")
+                    status_message = ""
+                    return_code = launch_app(app_path)
+                    apps = load_apps()
+                    if apps:
+                        selected = min(selected, len(apps) - 1)
+                    if return_code:
+                        status_message = f"App exited with code {return_code}"
+                elif event.key == pygame.K_ESCAPE:
+                    running = False
 
-    clock.tick(60)
-
-pygame.quit()
-sys.exit()
+        clock.tick(60)
+finally:
+    pygame.quit()
