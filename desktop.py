@@ -96,6 +96,7 @@ def inside_home(path):
 
 def run():
     pygame.init()
+    pygame.key.start_text_input()
     screen = pygame.display.set_mode((WIDTH, HEIGHT))
     pygame.display.set_caption(f"LCDOS v{VERSION}")
     clock = pygame.time.Clock()
