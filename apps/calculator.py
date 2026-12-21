@@ -95,7 +95,7 @@ while running:
                 expression = expression[:-1]
                 result_text = ""
                 write(expression[-16:], "")
-            elif event.key == pygame.K_c or event.unicode.lower() == "c":
+            elif event.key == pygame.K_c or (event.unicode and event.unicode.lower() == "c"):
                 expression = ""
                 result_text = "Cleared"
                 write(center("Calculator"), center("Cleared"))
