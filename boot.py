@@ -21,7 +21,7 @@ def beep(length=0.08, enabled=True):
         buzzer.on()
         sleep(length)
     except Exception:
-        # The buzzer is optional; it must never prevent LCD OS from booting.
+        # The buzzer is optional; it must never prevent LCDOS from booting.
         pass
     finally:
         try:
@@ -31,17 +31,14 @@ def beep(length=0.08, enabled=True):
 
 
 def boot_animation(sound=True):
-    """Show the LCD OS startup animation on the 16x2 character LCD."""
+    """Show the LCDOS startup animation on the 16x2 character LCD."""
     lcd.clear()
-
-    lcd.write_string("LCD OS")
+    lcd.write_string("LCDOS v3.0 GUI")
     lcd.cursor_pos = (1, 0)
     lcd.write_string("Starting...")
-
     beep(enabled=sound)
     sleep(0.8)
 
-    # ASCII characters are supported by standard character LCDs.
     bars = [
         "#---------",
         "##--------",
@@ -53,7 +50,7 @@ def boot_animation(sound=True):
 
     for bar in bars:
         lcd.clear()
-        lcd.write_string("Loading LCD OS")
+        lcd.write_string("Loading LCDOS")
         lcd.cursor_pos = (1, 0)
         lcd.write_string(f"[{bar}]")
         sleep(0.25)
@@ -61,23 +58,20 @@ def boot_animation(sound=True):
     lcd.clear()
     lcd.write_string("Welcome!")
     lcd.cursor_pos = (1, 0)
-    lcd.write_string("LCD OS v2.1")
-
+    lcd.write_string("GUI Alpha 3.0")
     beep(0.06, enabled=sound)
     sleep(0.08)
     beep(0.12, enabled=sound)
-
     sleep(1)
     lcd.clear()
 
 
 def app_animation(app):
-    """Show a short animation while an LCD OS app is launching."""
+    """Show a short animation while an LCDOS app is launching."""
     lcd.clear()
     lcd.write_string("Launching...")
     lcd.cursor_pos = (1, 0)
     lcd.write_string(app[:16])
-
     beep()
     sleep(0.6)
     lcd.clear()
