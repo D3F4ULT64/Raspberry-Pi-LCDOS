@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import pygame
-from system.display import clear, write, center, slide_in
+from system.display import clear, write, center, slide_in, shutdown
 
 APP_NAME = "System Info"
 APP_VERSION = "1.0"
@@ -104,5 +104,5 @@ try:
         pygame.display.flip()
         clock.tick(2)
 finally:
-    clear()
+    shutdown()
     pygame.quit()
