@@ -66,7 +66,7 @@ def boot_animation():
     lcd.write_string("Welcome!")
 
     lcd.cursor_pos = (1, 0)
-    lcd.write_string("LCD OS v1.0")
+    lcd.write_string("LCD OS v2.1")
 
     beep(0.06)
     sleep(0.08)
