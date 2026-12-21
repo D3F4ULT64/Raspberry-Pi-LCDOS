@@ -8,7 +8,7 @@ from pathlib import Path
 import pygame
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
-from system.display import clear, write
+from system.display import clear, write, shutdown
 
 APP_NAME = "Network"
 APP_VERSION = "1.0"
@@ -80,5 +80,5 @@ while running:
                 last_refresh = time.monotonic()
     clock.tick(10)
 
-clear()
+shutdown()
 pygame.quit()
