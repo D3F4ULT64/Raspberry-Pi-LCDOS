@@ -39,7 +39,23 @@ def print_help(apps):
 def main():
     apps = available_apps()
 
-    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+    # No arguments opens the v3 desktop. Named arguments still launch classic apps.
+    if len(sys.argv) == 1:
+        gui_path = LCDOS_DIR / "main.py"
+        if not gui_path.is_file():
+            print(f"LCDOS GUI not found: {gui_path}", file=sys.stderr)
+            return 1
+        try:
+            return subprocess.run(
+                [sys.executable, str(gui_path)],
+                cwd=str(LCDOS_DIR),
+                check=False,
+            ).returncode
+        except OSError as error:
+            print(f"Could not start LCDOS GUI: {error}", file=sys.stderr)
+            return 1
+
+    if sys.argv[1] in ("-h", "--help"):
         print_help(apps)
         return 0
 
