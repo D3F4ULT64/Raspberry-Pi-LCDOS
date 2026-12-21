@@ -53,10 +53,9 @@ The default LCD address is `0x27`. Update `boot.py` if your backpack uses a diff
 Clone the project into its standard installation directory:
 
 ```bash
-git clone https://github.com/D3F4ULT64/Raspberry-Pi-LCDOS.git ~/lcd_os
-cd ~/lcd_os
-chmod +x install.sh
-./install.sh
+git clone https://github.com/D3F4ULT64/Raspberry-Pi-LCDOS.git "$HOME/lcd_os"
+chmod +x "$HOME/lcd_os/install.sh"
+bash "$HOME/lcd_os/install.sh"
 ```
 
 The installer prepares system packages and installs the `lcdos` command for launching individual classic utilities.
@@ -66,8 +65,10 @@ The installer prepares system packages and installs the `lcdos` command for laun
 Start the GUI desktop with:
 
 ```bash
-python3 ~/lcd_os/main.py
+lcdos
 ```
+
+You can also start it directly with `python3 "$HOME/lcd_os/main.py"`.
 
 When Raspberry Pi OS is configured to start LCDOS automatically, this is the entry point to run for the desktop session. The repository does not silently replace the Raspberry Pi OS boot process; configure your own console or desktop autostart method.
 
@@ -81,6 +82,14 @@ You do **not** need to open the LCDOS installation folder in the File Manager.
 4. Restart LCDOS after an update has been downloaded.
 
 The updater runs Git inside the installation directory internally. It requires the project to have been installed with Git using the clone instructions above and requires network access.
+
+For the **one-time upgrade from an older LCDOS release** that does not yet have System Centre, run this from an available shell or remote SSH session:
+
+```bash
+git -C "$HOME/lcd_os" pull --ff-only origin main
+```
+
+This updates the installation in place without changing your current directory. Restart LCDOS afterwards. Once v3.0 is running, use System Centre for future updates.
 
 ## Classic utilities
 
