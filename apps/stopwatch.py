@@ -72,6 +72,9 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            running = False
+
         if event.type == pygame.MOUSEBUTTONDOWN:
 
             if button.collidepoint(event.pos):
@@ -93,4 +96,5 @@ while running:
                 running = False
 
 pygame.quit()
-lcd.clear()
+lcd.close(clear=True)
+buzzer.close()
