@@ -1,96 +1,90 @@
 #!/usr/bin/env python3
 
-import sys
+import json
 import subprocess
+import sys
 from pathlib import Path
 
-# --------------------------
-# LCD OS Folder
-# --------------------------
+LCDOS_DIR = Path.home() / "lcd_os"
+APPS_DIR = LCDOS_DIR / "apps"
+VERSION = "2.1 Alpha 1"
 
-LCDOS = Path.home() / "lcd_os"
-APPS = LCDOS / "apps"
 
-# Allow importing boot.py
-sys.path.insert(0, str(LCDOS))
+def available_apps():
+    return {
+        path.stem: path
+        for path in APPS_DIR.glob("*.py")
+        if path.is_file() and not path.stem.startswith("_")
+    }
 
-# --------------------------
-# Boot Animation
-# --------------------------
 
-try:
-    from boot import app_animation
-except ImportError:
-    def app_animation(name):
-        pass
-
-# --------------------------
-# Find Apps
-# --------------------------
-
-apps = {
-    app.stem: app
-    for app in APPS.glob("*.py")
-}
-
-# --------------------------
-# No App
-# --------------------------
-
-if len(sys.argv) < 2:
-
-    print("LCD OS v1.0")
+def print_help(apps):
+    print(f"LCD OS v{VERSION}")
+    print("=" * 24)
     print()
-
     print("Available apps:")
-
-    for app in sorted(apps):
-        print("  " + app)
-
+    if apps:
+        for name in sorted(apps):
+            print(f"  {name}")
+    else:
+        print("  No apps found.")
     print()
-
     print("Usage:")
     print("  lcdos <app> [arguments]")
-
-    sys.exit(1)
-
-# --------------------------
-# App Name
-# --------------------------
-
-app = sys.argv[1]
-
-# --------------------------
-# Unknown App
-# --------------------------
-
-if app not in apps:
-
-    print(f"Unknown app: {app}")
     print()
+    print("Example:")
+    print("  lcdos timer 90")
 
-    print("Available apps:")
 
-    for a in sorted(apps):
-        print("  " + a)
+def main():
+    apps = available_apps()
 
-    sys.exit(1)
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+        print_help(apps)
+        return 0
 
-# --------------------------
-# Launch Animation
-# --------------------------
+    app_name = sys.argv[1].lower()
+    app_path = apps.get(app_name)
 
-try:
-    app_animation(app.capitalize())
-except:
-    pass
+    if app_path is None:
+        print(f"Unknown app: {app_name}", file=sys.stderr)
+        print()
+        print_help(apps)
+        return 2
 
-# --------------------------
-# Launch App
-# --------------------------
+    # Import hardware only when an app is actually being launched.
+    try:
+        import boot
 
-subprocess.run([
-    "python3",
-    str(apps[app]),
-    *sys.argv[2:]
-])
+        try:
+            boot.app_animation(app_name.capitalize())
+        finally:
+            # Release the boot animation's I2C and GPIO handles before the
+            # application opens its own LCD connection.
+            try:
+                boot.lcd.close(clear=True)
+            except Exception:
+                pass
+            try:
+                boot.buzzer.close()
+            except Exception:
+                pass
+    except ImportError:
+        pass
+    except Exception as error:
+        print(f"Boot animation unavailable: {error}", file=sys.stderr)
+
+    try:
+        completed = subprocess.run(
+            [sys.executable, str(app_path), *sys.argv[2:]],
+            cwd=str(LCDOS_DIR),
+            check=False,
+        )
+        return completed.returncode
+    except OSError as error:
+        print(f"Could not start {app_name}: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
