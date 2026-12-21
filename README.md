@@ -8,7 +8,7 @@ The intended setup starts LCD OS automatically when the Raspberry Pi boots into 
 - 16×2 I²C LCD output through a PCF8574 I²C backpack.
 - Boot and application launch animations with an optional buzzer.
 - Pygame application launcher.
-- Included apps: calculator, car, clock, dice, monitor, network status, snake, stopwatch, and timer.
+- Included apps: calculator, car, clock, dice, monitor, network status, snake, stopwatch, system info, and timer.
 - A command-line app launcher (`lcdos`) for launching individual apps.
 
 ## Hardware
@@ -63,7 +63,16 @@ lcdos timer 2:30
 
 The timer accepts a number of seconds or a `minutes:seconds` value.
 
-The calculator supports basic arithmetic (`+`, `-`, `*`, `/`, `%`), parentheses, and decimal values. The dice roller supports one or two six-sided dice. The network app displays the Pi's local IP address and Wi-Fi network name when `iwgetid` is installed; press `R` to refresh.
+## Included apps
+
+| App | What it does | Controls |
+| --- | --- | --- |
+| Calculator | Evaluates basic arithmetic (`+`, `-`, `*`, `/`, `%`), parentheses, and decimals without using `eval`. | Type an expression; Enter calculates, Backspace deletes, `C` clears, Esc exits. |
+| Dice | Rolls one or two six-sided dice. | `1` or `2` selects the number of dice; Space or Enter rolls. |
+| Network | Shows the Pi's local IP address and Wi-Fi name. Wi-Fi name detection uses `iwgetid` when installed. | `R` refreshes; automatic refresh every 15 seconds. |
+| System Info | Shows CPU temperature, memory usage, and system uptime. | Space or Left/Right changes the page. |
+
+The launcher automatically lists Python files in `apps/`, so new apps placed there appear in the menu without changing the boot setup.
 
 ## Project layout
 ```text
