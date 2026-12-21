@@ -5,7 +5,7 @@ from pathlib import Path
 import pygame
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
-from system.display import clear, write, center
+from system.display import clear, write, center, shutdown
 
 APP_NAME = "Dice"
 APP_VERSION = "1.0"
@@ -60,5 +60,5 @@ while running:
                 write("Dice: " + str(dice_count), (result + " = " + str(sum(rolls)))[:16])
     clock.tick(30)
 
-clear()
+shutdown()
 pygame.quit()
