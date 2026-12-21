@@ -159,6 +159,6 @@ while running:
 if buzzer:
     buzzer.off()
 
-clear()
+shutdown()
 
 pygame.quit()
