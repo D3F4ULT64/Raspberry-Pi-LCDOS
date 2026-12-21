@@ -47,6 +47,7 @@ hint_font = pygame.font.SysFont(None, 22)
 
 ip_address, wifi_name = refresh_network()
 last_refresh = time.monotonic()
+last_lcd_content = None
 running = True
 clear()
 
@@ -63,7 +64,10 @@ while running:
     screen.blit(value_font.render(wifi_name[:22], True, (245, 210, 100)), (175, 105))
     screen.blit(hint_font.render("R = refresh   Esc = exit   Auto refresh: 15s", True, (180, 185, 195)), (20, 158))
     pygame.display.flip()
-    write(("IP " + ip_address)[:16], ("WiFi " + wifi_name)[:16])
+    lcd_content = (("IP " + ip_address)[:16], ("WiFi " + wifi_name)[:16])
+    if lcd_content != last_lcd_content:
+        write(*lcd_content)
+        last_lcd_content = lcd_content
 
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
