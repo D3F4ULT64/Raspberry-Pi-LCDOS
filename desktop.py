@@ -126,6 +126,7 @@ def run():
     note_path = None
     note_status = "Ctrl+S to save"
     note_cursor = 0
+    note_dirty = False
 
     # Calculator state
     calc_input = ""
@@ -179,13 +180,14 @@ def run():
         return status
 
     def open_note(path):
-        nonlocal note_text, note_path, note_cursor, note_status, page
+        nonlocal note_text, note_path, note_cursor, note_status, note_dirty, page
         try:
             if path.stat().st_size > 200_000:
                 raise ValueError("File is too large for Notepad (200 KB limit)")
             note_text = path.read_text(encoding="utf-8")
             note_path = path
             note_cursor = len(note_text)
+            note_dirty = False
             note_status = f"Opened {path.name}"
             page = "notepad"
         except (OSError, UnicodeError, ValueError) as error:
@@ -193,7 +195,7 @@ def run():
             page = "notepad"
 
     def save_note():
-        nonlocal note_path, note_status
+        nonlocal note_path, note_status, note_dirty
         try:
             if note_path is None:
                 documents = HOME_DIR / "Documents"
@@ -203,6 +205,7 @@ def run():
                 raise PermissionError("Notepad can only save in your home folder")
             note_path.parent.mkdir(parents=True, exist_ok=True)
             note_path.write_text(note_text, encoding="utf-8")
+            note_dirty = False
             note_status = f"Saved: {note_path.name}"
         except OSError as error:
             note_status = f"Save failed: {error}"
@@ -409,8 +412,10 @@ def run():
     def draw_notepad():
         header("Notepad")
         name = note_path.name if note_path else "Untitled.txt"
-        draw_text(screen, small_font, name, 12, 45, ACCENT)
-        pygame.draw.rect(screen, (12, 16, 23), (9, 64, 482, 245), border_radius=6)
+        draw_text(screen, small_font, name + (" *" if note_dirty else ""), 12, 45, ACCENT)
+        draw_button(screen, small_font, pygame.Rect(342, 42, 66, 22), "NEW")
+        draw_button(screen, small_font, pygame.Rect(414, 42, 68, 22), "SAVE")
+        pygame.draw.rect(screen, (12, 16, 23), (9, 70, 482, 239), border_radius=6)
         lines = note_text.split("\n")
         line_index = note_text[:note_cursor].count("\n")
         col_index = len(note_text[:note_cursor].rsplit("\n", 1)[-1])
@@ -424,7 +429,7 @@ def run():
                 caret_x = 43 + mono_font.size(line[:col_index])[0]
                 pygame.draw.line(screen, ACCENT, (caret_x, y), (caret_x, y + 15), 1)
             y += 17
-        draw_text(screen, small_font, note_status[:55] + "  |  Ctrl+S saves", 12, 318, GREEN)
+        draw_text(screen, small_font, note_status[:55] + "  |  Ctrl+S saves, Ctrl+N new", 12, 318, GREEN)
 
     def draw_calculator():
         header("Calculator")
@@ -547,6 +552,17 @@ def run():
                                 break
                     elif page != "desktop" and pygame.Rect(WIDTH - 66, 7, 58, 24).collidepoint(event.pos):
                         page = "desktop"
+                    elif page == "notepad":
+                        if pygame.Rect(342, 42, 66, 22).collidepoint(event.pos):
+                            if note_dirty:
+                                note_status = "Save this note first (Ctrl+S)."
+                            else:
+                                note_text = ""
+                                note_path = None
+                                note_cursor = 0
+                                note_status = "New note"
+                        elif pygame.Rect(414, 42, 68, 22).collidepoint(event.pos):
+                            save_note()
                     elif page == "files":
                         if pygame.Rect(420, 42, 68, 22).collidepoint(event.pos):
                             parent = file_dir.parent
@@ -603,6 +619,7 @@ def run():
                     elif page == "notepad":
                         note_text = note_text[:note_cursor] + event.text + note_text[note_cursor:]
                         note_cursor += len(event.text)
+                        note_dirty = True
                     elif page == "calculator":
                         if all(character in "0123456789.+-*/()% " for character in event.text):
                             calc_input += event.text
@@ -644,14 +661,25 @@ def run():
                     elif page == "notepad":
                         if event.key == pygame.K_s and (event.mod & pygame.KMOD_CTRL):
                             save_note()
+                        elif event.key == pygame.K_n and (event.mod & pygame.KMOD_CTRL):
+                            if note_dirty:
+                                note_status = "Save this note first (Ctrl+S)."
+                            else:
+                                note_text = ""
+                                note_path = None
+                                note_cursor = 0
+                                note_status = "New note"
                         elif event.key == pygame.K_BACKSPACE and note_cursor > 0:
                             note_text = note_text[:note_cursor - 1] + note_text[note_cursor:]
                             note_cursor -= 1
+                            note_dirty = True
                         elif event.key == pygame.K_DELETE and note_cursor < len(note_text):
                             note_text = note_text[:note_cursor] + note_text[note_cursor + 1:]
+                            note_dirty = True
                         elif event.key == pygame.K_RETURN:
                             note_text = note_text[:note_cursor] + "\n" + note_text[note_cursor:]
                             note_cursor += 1
+                            note_dirty = True
                         elif event.key == pygame.K_LEFT:
                             note_cursor = max(0, note_cursor - 1)
                         elif event.key == pygame.K_RIGHT:
