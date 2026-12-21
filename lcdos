@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 
-import json
 import subprocess
 import sys
 from pathlib import Path
 
 LCDOS_DIR = Path.home() / "lcd_os"
 APPS_DIR = LCDOS_DIR / "apps"
+sys.path.insert(0, str(LCDOS_DIR))
 VERSION = "2.1 Alpha 1"
 
 
