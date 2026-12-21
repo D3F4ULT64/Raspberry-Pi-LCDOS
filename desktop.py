@@ -116,6 +116,8 @@ def run():
     terminal_cwd = HOME_DIR
     terminal_input = ""
     terminal_lines = ["LCDOS Terminal", "Type /help for commands.", ""]
+    terminal_history = []
+    terminal_history_index = 0
     terminal_busy = False
     python_namespace = {"__name__": "__console__"}
 
@@ -159,7 +161,8 @@ def run():
                     resolved = item.resolve()
                 except OSError:
                     continue
-                if resolved == ROOT_DIR.resolve():
+                system_root = ROOT_DIR.resolve()
+                if resolved == system_root or system_root in resolved.parents:
                     continue
                 if item.is_dir():
                     entries.append(item)
@@ -205,10 +208,14 @@ def run():
             note_status = f"Save failed: {error}"
 
     def execute_terminal(command):
-        nonlocal terminal_busy, terminal_cwd, terminal_mode
+        nonlocal terminal_busy, terminal_cwd, terminal_mode, terminal_history_index
         command = command.strip()
         if not command:
             return
+        if not terminal_history or terminal_history[-1] != command:
+            terminal_history.append(command)
+            del terminal_history[:-100]
+        terminal_history_index = len(terminal_history)
         add_terminal(f"{'>>> ' if terminal_mode == 'python' else '$ '}{command}")
 
         if command == "/help":
@@ -343,9 +350,11 @@ def run():
         screen.fill(BG)
         pygame.draw.rect(screen, PANEL, (0, 0, WIDTH, 38))
         draw_text(screen, title_font, title, 13, 9)
-        draw_text(screen, small_font, datetime.now().strftime("%H:%M"), WIDTH - 48, 12, MUTED)
-        pygame.draw.rect(screen, PANEL_LIGHT, (WIDTH - 82, 7, 28, 24), border_radius=6)
-        draw_text(screen, small_font, "HOME", WIDTH - 78, 12, TEXT)
+        draw_text(screen, small_font, datetime.now().strftime("%H:%M"), WIDTH - 132, 12, MUTED)
+        home_rect = pygame.Rect(WIDTH - 66, 7, 58, 24)
+        pygame.draw.rect(screen, PANEL_LIGHT, home_rect, border_radius=6)
+        home_label = small_font.render("HOME", True, TEXT)
+        screen.blit(home_label, home_label.get_rect(center=home_rect.center))
 
     def draw_desktop():
         screen.fill(BG)
@@ -367,7 +376,7 @@ def run():
             draw_text(screen, title_font, name, rect.x + 10, rect.y + 18, ACCENT)
             draw_text(screen, small_font, detail, rect.x + 10, rect.y + 48, MUTED)
         pygame.draw.rect(screen, PANEL, (0, HEIGHT - 30, WIDTH, 30))
-        draw_text(screen, small_font, status[:65], 12, HEIGHT - 21, MUTED)
+        draw_text(screen, small_font, "1-5: Open apps     ESC: Exit", 12, HEIGHT - 21, MUTED)
         return cards
 
     def draw_terminal():
@@ -532,7 +541,7 @@ def run():
                                 if page == "files":
                                     status = refresh_files()
                                 break
-                    elif page != "desktop" and pygame.Rect(WIDTH - 82, 7, 28, 24).collidepoint(event.pos):
+                    elif page != "desktop" and pygame.Rect(WIDTH - 66, 7, 58, 24).collidepoint(event.pos):
                         page = "desktop"
                     elif page == "files":
                         if pygame.Rect(420, 42, 68, 22).collidepoint(event.pos):
@@ -541,8 +550,8 @@ def run():
                                 file_dir = parent
                                 status = refresh_files()
                         elif 70 <= y < 306:
-                            index = file_scroll + max(0, (y - 77) // 18)
-                            if 0 <= index < len(file_entries):
+                            index = file_scroll + (y - 77) // 18
+                            if y >= 77 and 0 <= index < min(len(file_entries), file_scroll + 12):
                                 selected_file = index
                                 open_file_manager_item()
                     elif page == "calculator":
@@ -598,6 +607,17 @@ def run():
                     if page == "desktop":
                         if event.key == pygame.K_ESCAPE:
                             running = False
+                        elif event.key in (pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_4, pygame.K_5):
+                            targets = {
+                                pygame.K_1: "terminal",
+                                pygame.K_2: "notepad",
+                                pygame.K_3: "calculator",
+                                pygame.K_4: "files",
+                                pygame.K_5: "system",
+                            }
+                            page = targets[event.key]
+                            if page == "files":
+                                status = refresh_files()
                     elif event.key == pygame.K_ESCAPE:
                         page = "desktop"
                     elif page == "terminal":
@@ -607,8 +627,16 @@ def run():
                             execute_terminal(command)
                         elif event.key == pygame.K_BACKSPACE and not terminal_busy:
                             terminal_input = terminal_input[:-1]
-                        elif event.key == pygame.K_UP:
-                            pass
+                        elif event.key == pygame.K_UP and terminal_history:
+                            terminal_history_index = max(0, terminal_history_index - 1)
+                            terminal_input = terminal_history[terminal_history_index]
+                        elif event.key == pygame.K_DOWN and terminal_history:
+                            terminal_history_index = min(len(terminal_history), terminal_history_index + 1)
+                            terminal_input = (
+                                terminal_history[terminal_history_index]
+                                if terminal_history_index < len(terminal_history)
+                                else ""
+                            )
                     elif page == "notepad":
                         if event.key == pygame.K_s and (event.mod & pygame.KMOD_CTRL):
                             save_note()
