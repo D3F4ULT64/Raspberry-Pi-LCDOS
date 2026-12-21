@@ -59,6 +59,10 @@ lcdos clock
 lcdos monitor
 lcdos timer 90
 lcdos timer 2:30
+lcdos calculator
+lcdos dice
+lcdos network
+lcdos info
 ```
 
 The timer accepts a number of seconds or a `minutes:seconds` value.
