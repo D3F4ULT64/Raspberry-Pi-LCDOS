@@ -91,6 +91,6 @@ while running:
 # Exit
 # -----------------------------
 
-clear()
+shutdown()
 
 pygame.quit()
