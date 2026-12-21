@@ -87,9 +87,10 @@ For the **one-time upgrade from an older LCDOS release** that does not yet have 
 
 ```bash
 git -C "$HOME/lcd_os" pull --ff-only origin main
+sudo ln -sfn "$HOME/lcd_os/lcdos" /usr/local/bin/lcdos
 ```
 
-This updates the installation in place without changing your current directory. Restart LCDOS afterwards. Once v3.0 is running, use System Centre for future updates.
+This updates the installation in place without changing your current directory and refreshes the `lcdos` command link. Restart LCDOS afterwards. You can also launch the GUI directly with `python3 "$HOME/lcd_os/main.py"`. Once v3.0 is running, use System Centre for future updates.
 
 ## Classic utilities
 
