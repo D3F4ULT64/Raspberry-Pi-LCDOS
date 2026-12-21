@@ -8,7 +8,7 @@ The intended setup starts LCD OS automatically when the Raspberry Pi boots into 
 - 16×2 I²C LCD output through a PCF8574 I²C backpack.
 - Boot and application launch animations with an optional buzzer.
 - Pygame application launcher.
-- Included apps: clock, car, monitor, snake, stopwatch, and timer.
+- Included apps: calculator, car, clock, dice, monitor, network status, snake, stopwatch, and timer.
 - A command-line app launcher (`lcdos`) for launching individual apps.
 
 ## Hardware
@@ -62,6 +62,8 @@ lcdos timer 2:30
 ```
 
 The timer accepts a number of seconds or a `minutes:seconds` value.
+
+The calculator supports basic arithmetic (`+`, `-`, `*`, `/`, `%`), parentheses, and decimal values. The dice roller supports one or two six-sided dice. The network app displays the Pi's local IP address and Wi-Fi network name when `iwgetid` is installed; press `R` to refresh.
 
 ## Project layout
 ```text
