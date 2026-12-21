@@ -76,7 +76,7 @@ The timer accepts a number of seconds or a `minutes:seconds` value.
 | Network | Shows the Pi's local IP address and Wi-Fi name. Wi-Fi name detection uses `iwgetid` when installed. | `R` refreshes; automatic refresh every 15 seconds. |
 | System Info | Shows CPU temperature, memory usage, and system uptime. | Space or Left/Right changes the page. |
 
-The launcher automatically lists Python files in `apps/`, so new apps placed there appear in the menu without changing the boot setup.
+The launcher automatically lists Python files in `apps/`, so new apps placed there appear in the menu without changing the boot setup. When an app is opened, the launcher releases its Pygame display first and restores it after the app exits. Apps close their LCD connection during normal shutdown.
 
 ## Project layout
 ```text
