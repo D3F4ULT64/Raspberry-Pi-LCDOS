@@ -158,6 +158,7 @@ while running:
 
 if buzzer:
     buzzer.off()
+    buzzer.close()
 
 shutdown()
 
