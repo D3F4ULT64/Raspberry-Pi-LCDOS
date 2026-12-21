@@ -84,8 +84,12 @@ while running:
             elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
                 try:
                     result_text = format_result(calculate(expression))
-                except (SyntaxError, ValueError, TypeError, ZeroDivisionError, OverflowError) as error:
-                    result_text = "Error: " + str(error)
+                except SyntaxError:
+                    result_text = "Invalid expression"
+                except ZeroDivisionError:
+                    result_text = "Cannot divide by zero"
+                except (ValueError, TypeError, OverflowError) as error:
+                    result_text = str(error)[:30] or "Calculation error"
                 write(expression[-16:], result_text[:16])
             elif event.key == pygame.K_BACKSPACE:
                 expression = expression[:-1]
@@ -95,9 +99,27 @@ while running:
                 expression = ""
                 result_text = "Cleared"
                 write(center("Calculator"), center("Cleared"))
-            elif event.unicode in "0123456789.+-*/()%":
+            elif event.unicode and event.unicode in "0123456789.+-*/()%":
+                character = event.unicode
+
+                if character in "+-*/%":
+                    trimmed = expression.rstrip()
+                    previous = trimmed[-1:] if trimmed else ""
+
+                    if not trimmed:
+                        if character not in "+-":
+                            result_text = "Start with a number"
+                            continue
+                    elif previous in "+-*/%":
+                        # Permit a signed number after multiplication/division,
+                        # but stop accidental pairs such as 8 + * 2.
+                        if previous not in "*/%" or character not in "+-":
+                            result_text = "Use one operator"
+                            write(expression[-16:], result_text[:16])
+                            continue
+
                 if len(expression) < 32:
-                    expression += event.unicode
+                    expression += character
                     result_text = ""
                     write(expression[-16:], "")
     clock.tick(30)
