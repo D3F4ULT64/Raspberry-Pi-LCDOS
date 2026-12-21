@@ -5,7 +5,7 @@ LCD OS is a small Raspberry Pi project built around a 16×2 I²C character LCD. 
 The intended setup starts LCD OS automatically when the Raspberry Pi boots into its console environment, taking over that session. The boot/autostart configuration is system-specific; this repository contains the LCD OS application itself.
 
 ## Features
-- 16×2 I²C LCD output through an PCF8574 I²C backpack.
+- 16×2 I²C LCD output through a PCF8574 I²C backpack.
 - Boot and application launch animations with an optional buzzer.
 - Pygame application launcher.
 - Included apps: clock, car, monitor, snake, stopwatch, and timer.
