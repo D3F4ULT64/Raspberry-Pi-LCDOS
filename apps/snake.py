@@ -20,8 +20,8 @@ pygame.joystick.init()
 if pygame.joystick.get_count() == 0:
     lcd.clear()
     lcd.write_string("No Controller")
-    while True:
-        sleep(1)
+    pygame.quit()
+    raise SystemExit("Snake requires a connected game controller.")
 
 controller = pygame.joystick.Joystick(0)
 controller.init()
