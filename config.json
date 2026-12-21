@@ -1,5 +1,5 @@
 {
-    "version": "2.1 Alpha 1",
+    "version": "3.0 GUI Alpha",
     "boot_animation": true,
     "boot_sound": true,
     "lcd_address": "0x27",
