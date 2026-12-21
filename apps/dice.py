@@ -34,7 +34,6 @@ while running:
         result = " + ".join(str(value) for value in rolls)
         screen.blit(dice_font.render(result, True, (110, 225, 175)), (20, 62))
         screen.blit(hint_font.render("Total: " + str(sum(rolls)), True, (245, 210, 100)), (22, 119))
-        write("Dice: " + str(dice_count), (result + " = " + str(sum(rolls)))[:16])
     else:
         screen.blit(dice_font.render("Ready to roll!", True, (110, 225, 175)), (20, 70))
         screen.blit(hint_font.render("Press SPACE or ENTER", True, (245, 210, 100)), (22, 123))
@@ -57,6 +56,8 @@ while running:
                 write(center("2 Dice"), center("SPACE to roll"))
             elif event.key in (pygame.K_SPACE, pygame.K_RETURN, pygame.K_KP_ENTER):
                 rolls = roll_dice()
+                result = " + ".join(str(value) for value in rolls)
+                write("Dice: " + str(dice_count), (result + " = " + str(sum(rolls)))[:16])
     clock.tick(30)
 
 clear()
