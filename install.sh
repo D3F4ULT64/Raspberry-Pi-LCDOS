@@ -19,7 +19,7 @@ git \
 i2c-tools
 
 
-sudo install -m 755 "$SCRIPT_DIR/lcdos" /usr/local/bin/lcdos
+sudo ln -sfn "$SCRIPT_DIR/lcdos" /usr/local/bin/lcdos
 
 echo ""
 echo "Installation Complete!"
