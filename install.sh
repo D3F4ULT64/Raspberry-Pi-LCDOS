@@ -1,6 +1,10 @@
 #!/bin/bash
 
-echo "========================"
+set -e
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+
+ echo "========================"
 echo " Installing LCD OS..."
 echo "========================"
 
@@ -14,7 +18,7 @@ i2c-tools
 
 pip3 install RPLCD gpiozero
 
-sudo chmod +x /usr/local/bin/lcdos
+sudo install -m 755 "$SCRIPT_DIR/lcdos" /usr/local/bin/lcdos
 
 echo ""
 echo "Installation Complete!"
