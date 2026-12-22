@@ -67,12 +67,19 @@ def run():
         if app_id == "chromium":
             ok, message = launch_chromium()
             set_status(message)
-            if not ok:
+            if ok:
+                active_id = "home"
+            else:
                 active_id = "software"
-                app = apps.get("software")
-                if app is None:
-                    app = RecommendedSoftwareApp()
-                    apps["software"] = app
+                if "software" not in apps:
+                    apps["software"] = RecommendedSoftwareApp()
+            return
+
+        if app_id == "terminal:python":
+            if "terminal" not in apps:
+                apps["terminal"] = TerminalApp()
+            apps["terminal"].mode = "python"
+            active_id = "terminal"
             return
 
         if app_id.startswith("classic:"):
@@ -104,15 +111,20 @@ def run():
             if app_id not in apps:
                 apps[app_id] = FileManagerApp(ROOT_DIR, open_text_file)
         elif app_id == "terminal":
-            apps.setdefault(app_id, TerminalApp())
+            if app_id not in apps:
+                apps[app_id] = TerminalApp()
         elif app_id == "notepad":
-            apps.setdefault(app_id, NotepadApp())
+            if app_id not in apps:
+                apps[app_id] = NotepadApp()
         elif app_id == "calculator":
-            apps.setdefault(app_id, CalculatorApp())
+            if app_id not in apps:
+                apps[app_id] = CalculatorApp()
         elif app_id == "software":
-            apps.setdefault(app_id, RecommendedSoftwareApp())
+            if app_id not in apps:
+                apps[app_id] = RecommendedSoftwareApp()
         elif app_id == "system":
-            apps.setdefault(app_id, SystemApp())
+            if app_id not in apps:
+                apps[app_id] = SystemApp()
         else:
             set_status("Unknown application: " + app_id)
             return
