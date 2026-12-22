@@ -9,7 +9,7 @@ import pygame
 
 from .base import BaseApp
 from ..theme import ACCENT, GREEN, MUTED, PANEL_DARK, TEXT, YELLOW, draw_button, draw_text
-from ... import __version__
+from .. import __version__
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
