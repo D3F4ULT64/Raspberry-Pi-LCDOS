@@ -20,6 +20,6 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Compile Python sources
-        run: python -m compileall -q main.py desktop.py boot.py classic_launcher.py apps lcd system
+        run: python -m compileall -q main.py desktop.py boot.py classic_launcher.py apps lcd system lcdos_gui
       - name: Validate configuration JSON
         run: python -m json.tool config.json > /dev/null
