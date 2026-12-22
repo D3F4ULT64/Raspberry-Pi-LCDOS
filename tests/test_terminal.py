@@ -19,7 +19,7 @@ class TerminalTests(unittest.TestCase):
         self.assertIn("second", output)
 
     def test_multiline_python_block(self):
-        output = self.run_block("python", "for number in range(3):\\n    print(number)")
+        output = self.run_block("python", "for number in range(3):\n    print(number)")
         self.assertIn("0", output)
         self.assertIn("1", output)
         self.assertIn("2", output)
