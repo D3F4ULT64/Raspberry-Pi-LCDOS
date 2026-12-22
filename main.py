@@ -1,4 +1,4 @@
-"""LCDOS v3.0 GUI Alpha startup."""
+"""LCDOS v3 GUI startup."""
 
 import json
 import sys
@@ -44,7 +44,7 @@ def run_boot_animation():
 def main():
     run_boot_animation()
     try:
-        from desktop import run
+        from lcdos_gui.desktop import run
         run()
     except Exception as error:
         print(f"LCDOS GUI could not start: {error}", file=sys.stderr)
