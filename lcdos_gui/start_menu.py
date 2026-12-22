@@ -18,7 +18,7 @@ CATEGORIES = {
         ("Chromium Web Browser", "chromium"),
     ],
     "Programming": [
-        ("Python Terminal", "terminal"),
+        ("Python Terminal", "terminal:python"),
         ("Thonny IDE", "external:thonny"),
         ("Recommended Software", "software"),
     ],
