@@ -1,0 +1,56 @@
+name: Build LCDOS Raspberry Pi image
+
+on:
+  workflow_dispatch:
+    inputs:
+      ubuntu_version:
+        description: Ubuntu LTS release to use as the Raspberry Pi Server base
+        required: true
+        type: choice
+        default: "24.04.5"
+        options:
+          - "24.04.5"
+          - "26.04.1"
+
+permissions:
+  contents: read
+
+jobs:
+  build-image:
+    name: Build Ubuntu ${{ inputs.ubuntu_version }} + LCDOS (Raspberry Pi 5)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Check out LCDOS
+        uses: actions/checkout@v4
+
+      - name: Enable ARM64 emulation
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
+      - name: Install image build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-user-static binfmt-support xz-utils e2fsprogs util-linux curl
+
+      - name: Confirm ARM64 binfmt is enabled
+        run: |
+          sudo update-binfmts --enable qemu-aarch64
+          grep -q enabled /proc/sys/fs/binfmt_misc/qemu-aarch64
+
+      - name: Build the flashable image
+        env:
+          UBUNTU_VERSION: ${{ inputs.ubuntu_version }}
+        run: sudo --preserve-env=UBUNTU_VERSION ./image/build-image.sh
+
+      - name: Upload LCDOS image
+        uses: actions/upload-artifact@v4
+        with:
+          name: lcdos-raspi5-${{ inputs.ubuntu_version }}-arm64
+          path: |
+            dist/lcdos-${{ inputs.ubuntu_version }}-raspi5-arm64.img.xz
+            dist/lcdos-${{ inputs.ubuntu_version }}-raspi5-arm64.img.xz.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30

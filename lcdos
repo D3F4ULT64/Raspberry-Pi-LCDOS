@@ -9,7 +9,7 @@ ROOT_DIR = Path(__file__).resolve().parent
 APPS_DIR = ROOT_DIR / "apps"
 VENV_PYTHON = ROOT_DIR / ".venv" / "bin" / "python"
 PYTHON = str(VENV_PYTHON) if VENV_PYTHON.is_file() else sys.executable
-VERSION = "4.0 Ubuntu Desktop Alpha"
+VERSION = "4.1 Raspberry Pi Distro Alpha"
 
 
 def available_apps():
