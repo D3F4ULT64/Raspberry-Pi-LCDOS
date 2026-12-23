@@ -71,12 +71,18 @@ bash install.sh --remove-autostart
 
 To exit the desktop and return to the Ubuntu session underneath, use the power menu or press **Ctrl+Alt+Q**. Exiting LCDOS does not shut down or reboot the computer.
 
-## Updating
+## Updating the redesign branch
+
+This desktop redesign is being developed on the `ubuntu-pyside-desktop` branch:
 
 ~~~bash
-git -C "$HOME/lcd_os" pull --ff-only origin main
+git -C "$HOME/lcd_os" fetch origin
+git -C "$HOME/lcd_os" switch --track origin/ubuntu-pyside-desktop
+git -C "$HOME/lcd_os" pull --ff-only
 bash "$HOME/lcd_os/install.sh"
 ~~~
+
+On later updates, the branch is already selected, so run only `git -C "$HOME/lcd_os" pull --ff-only` followed by the installer.
 
 ## Development
 
