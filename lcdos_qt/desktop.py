@@ -3,8 +3,8 @@
 import platform
 from datetime import datetime
 
-from PySide6.QtCore import Qt, QTimer, QSize, QUrl
-from PySide6.QtGui import QAction, QKeySequence, QShortcut, QDesktopServices
+from PySide6.QtCore import Qt, QTimer, QSize
+from PySide6.QtGui import QAction, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from .apps.browser import BrowserWindow
 from .apps.calculator import CalculatorWindow
 from .apps.files import FileManagerWindow
 from .apps.notepad import NotepadWindow
@@ -125,6 +126,7 @@ class LCDOSDesktop(QMainWindow):
             ("✎", "Editor", "notepad"),
             ("＋", "Calculator", "calculator"),
             ("ⓘ", "System", "system"),
+            ("◎", "Web", "browser"),
         ]:
             button = QToolButton()
             button.setText(f"{symbol}\n{label}")
@@ -179,6 +181,7 @@ class LCDOSDesktop(QMainWindow):
             ("Open Terminal", "terminal"),
             ("Open Files", "files"),
             ("Open Text Editor", "notepad"),
+            ("Open Web Browser", "browser"),
             ("System Information", "system"),
         ]:
             action = QAction(label, self)
@@ -191,10 +194,8 @@ class LCDOSDesktop(QMainWindow):
         menu.exec(self.workspace.mapToGlobal(point))
 
     def open_app(self, app_id):
-        if app_id == "browser":
-            QDesktopServices.openUrl(QUrl("https://www.google.com"))
-            return None
         factories = {
+            "browser": (BrowserWindow, "Web Browser"),
             "files": (FileManagerWindow, "Files"),
             "terminal": (TerminalWindow, "Terminal"),
             "notepad": (NotepadWindow, "Text Editor"),
@@ -229,6 +230,7 @@ class LCDOSDesktop(QMainWindow):
 
     def _default_window_size(self, app_id):
         sizes = {
+            "browser": (1050, 680),
             "files": (760, 490),
             "terminal": (760, 430),
             "notepad": (700, 500),
