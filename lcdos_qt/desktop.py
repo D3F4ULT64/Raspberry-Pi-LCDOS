@@ -96,7 +96,7 @@ class LCDOSDesktop(QMainWindow):
             ("◎", "Web Browser", "browser"),
         ]:
             icon_button = QToolButton(self.workspace.viewport())
-            icon_button.setText(f"{symbol}\\n{label}")
+            icon_button.setText(f"{symbol}\n{label}")
             icon_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
             icon_button.setAutoRaise(True)
             icon_button.setFixedSize(86, 72)
