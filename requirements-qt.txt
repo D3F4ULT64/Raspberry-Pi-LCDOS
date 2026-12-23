@@ -1,0 +1,2 @@
+# Qt desktop requirements. Ubuntu system Python packages remain untouched.
+PySide6>=6.8,<7
