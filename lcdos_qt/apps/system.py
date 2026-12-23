@@ -38,7 +38,7 @@ class SystemInfoWindow(QWidget):
             ("Disk free at home", self._disk_summary()),
         ]
         layout = QVBoxLayout(self)
-        title = QLabel("This computer is running Ubuntu/Linux. LCDOS is only the desktop shell.")
+        title = QLabel(f"This computer is running {platform.system()}. LCDOS is only the desktop shell.")
         title.setWordWrap(True)
         title.setStyleSheet("font-size: 12pt; font-weight: 600; color: #c8c0ff;")
         layout.addWidget(title)
