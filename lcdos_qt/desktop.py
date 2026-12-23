@@ -3,8 +3,8 @@
 import platform
 from datetime import datetime
 
-from PySide6.QtCore import Qt, QTimer, QSize
-from PySide6.QtGui import QAction, QKeySequence, QShortcut
+from PySide6.QtCore import Qt, QTimer, QSize, QUrl
+from PySide6.QtGui import QAction, QKeySequence, QShortcut, QDesktopServices
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -86,6 +86,32 @@ class LCDOSDesktop(QMainWindow):
         self.workspace.customContextMenuRequested.connect(self.show_desktop_menu)
         self.workspace.setToolTip("Right-click for desktop actions")
 
+        self.desktop_icons = []
+        for symbol, label, app_id in [
+            ("▤", "Files", "files"),
+            ("›_", "Terminal", "terminal"),
+            ("✎", "Text Editor", "notepad"),
+            ("＋", "Calculator", "calculator"),
+            ("ⓘ", "System Info", "system"),
+        ]:
+            icon_button = QToolButton(self.workspace.viewport())
+            icon_button.setText(f"{symbol}\\n{label}")
+            icon_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
+            icon_button.setAutoRaise(True)
+            icon_button.setFixedSize(86, 72)
+            icon_button.setToolTip(f"Open {label}")
+            icon_button.setStyleSheet(
+                "QToolButton { background: transparent; border: 1px solid transparent; "
+                "border-radius: 10px; padding: 5px; font-size: 10pt; }"
+                "QToolButton:hover { background: rgba(255,255,255,35); "
+                "border: 1px solid rgba(255,255,255,70); }"
+            )
+            icon_button.clicked.connect(
+                lambda checked=False, key=app_id: self.open_app(key)
+            )
+            self.desktop_icons.append(icon_button)
+        QTimer.singleShot(0, self._position_desktop_icons)
+
         dock = QFrame()
         dock.setObjectName("DockPanel")
         dock.setFixedHeight(76)
@@ -123,7 +149,7 @@ class LCDOSDesktop(QMainWindow):
     def _install_shortcuts(self):
         quit_shortcut = QShortcut(QKeySequence("Ctrl+Alt+Q"), self)
         quit_shortcut.activated.connect(self.close)
-        launcher_shortcut = QShortcut(QKeySequence("Super"), self)
+        launcher_shortcut = QShortcut(QKeySequence("Ctrl+Space"), self)
         launcher_shortcut.activated.connect(self.show_launcher)
         terminal_shortcut = QShortcut(QKeySequence("Ctrl+Alt+T"), self)
         terminal_shortcut.activated.connect(lambda: self.open_app("terminal"))
@@ -165,6 +191,9 @@ class LCDOSDesktop(QMainWindow):
         menu.exec(self.workspace.mapToGlobal(point))
 
     def open_app(self, app_id):
+        if app_id == "browser":
+            QDesktopServices.openUrl(QUrl("https://www.google.com"))
+            return None
         factories = {
             "files": (FileManagerWindow, "Files"),
             "terminal": (TerminalWindow, "Terminal"),
@@ -210,6 +239,14 @@ class LCDOSDesktop(QMainWindow):
         available = self.workspace.viewport().size()
         return QSize(min(width, max(360, available.width() - 40)),
                      min(height, max(260, available.height() - 40)))
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        QTimer.singleShot(0, self._position_desktop_icons)
+
+    def _position_desktop_icons(self):
+        for index, button in enumerate(self.desktop_icons):
+            button.move(18, 18 + index * 82)
 
     def closeEvent(self, event):
         # Closing LCDOS never powers off or reboots the Ubuntu host.
