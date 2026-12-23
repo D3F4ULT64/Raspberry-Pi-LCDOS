@@ -2,7 +2,6 @@
 
 import sys
 
-from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
 from . import __version__
@@ -16,7 +15,6 @@ def run(fullscreen: bool = True) -> int:
     app.setApplicationVersion(__version__)
     app.setOrganizationName("D3F4ULT64")
     app.setQuitOnLastWindowClosed(True)
-    app.setOverrideCursor(Qt.CursorShape.ArrowCursor)
     apply_theme(app)
 
     desktop = LCDOSDesktop()
