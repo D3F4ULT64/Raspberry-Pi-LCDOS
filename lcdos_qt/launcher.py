@@ -17,7 +17,7 @@ APP_ENTRIES = [
     ("Text Editor", "notepad", "Create and edit text files"),
     ("Calculator", "calculator", "Basic arithmetic"),
     ("System Information", "system", "About this Linux computer"),
-    ("Web Browser", "browser", "Open the host system browser"),
+    ("Web Browser", "browser", "Browse the web inside LCDOS with Chromium"),
 ]
 
 
