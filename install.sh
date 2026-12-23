@@ -38,7 +38,8 @@ sudo apt-get install -y \
   libgl1 \
   libegl1 \
   libxkbcommon-x11-0 \
-  libxcb-cursor0 \
+  libxcb-cursor0
+
 if [[ ! -x "$VENV_DIR/bin/python" ]]; then
   python3 -m venv --system-site-packages "$VENV_DIR"
 fi
