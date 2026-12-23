@@ -16,7 +16,8 @@ APP_ENTRIES = [
     ("Terminal", "terminal", "Run Ubuntu shell commands"),
     ("Text Editor", "notepad", "Create and edit text files"),
     ("Calculator", "calculator", "Basic arithmetic"),
-    ("System Information", "system", "About this Ubuntu computer"),
+    ("System Information", "system", "About this Linux computer"),
+    ("Web Browser", "browser", "Open the host system browser"),
 ]
 
 
