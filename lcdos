@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
+"""LCDOS command launcher."""
 
 import subprocess
 import sys
 from pathlib import Path
 
-LCDOS_DIR = Path.home() / "lcd_os"
-APPS_DIR = LCDOS_DIR / "apps"
-sys.path.insert(0, str(LCDOS_DIR))
-VERSION = "3.0 GUI Alpha"
+ROOT_DIR = Path(__file__).resolve().parent
+APPS_DIR = ROOT_DIR / "apps"
+VENV_PYTHON = ROOT_DIR / ".venv" / "bin" / "python"
+PYTHON = str(VENV_PYTHON) if VENV_PYTHON.is_file() else sys.executable
+VERSION = "4.0 Ubuntu Desktop Alpha"
 
 
 def available_apps():
@@ -19,41 +21,28 @@ def available_apps():
 
 
 def print_help(apps):
-    print(f"LCD OS v{VERSION}")
-    print("=" * 24)
-    print()
-    print("Available apps:")
-    if apps:
-        for name in sorted(apps):
-            print(f"  {name}")
-    else:
-        print("  No apps found.")
-    print()
+    print(f"LCDOS v{VERSION}")
+    print("=" * 32)
     print("Usage:")
-    print("  lcdos <app> [arguments]")
+    print("  lcdos [--fullscreen|--windowed|--legacy]")
+    print("  lcdos <classic-app> [arguments]")
     print()
-    print("Example:")
-    print("  lcdos timer 90")
+    print("Classic apps:")
+    for name in sorted(apps):
+        print(f"  {name}")
 
 
 def main():
     apps = available_apps()
-
-    # No arguments opens the v3 desktop. Named arguments still launch classic apps.
-    if len(sys.argv) == 1:
-        gui_path = LCDOS_DIR / "main.py"
-        if not gui_path.is_file():
-            print(f"LCDOS GUI not found: {gui_path}", file=sys.stderr)
-            return 1
-        try:
-            return subprocess.run(
-                [sys.executable, str(gui_path)],
-                cwd=str(LCDOS_DIR),
-                check=False,
-            ).returncode
-        except OSError as error:
-            print(f"Could not start LCDOS GUI: {error}", file=sys.stderr)
-            return 1
+    if len(sys.argv) == 1 or sys.argv[1].startswith("--"):
+        if len(sys.argv) > 1 and sys.argv[1] in ("-h", "--help"):
+            print_help(apps)
+            return 0
+        return subprocess.run(
+            [PYTHON, str(ROOT_DIR / "main.py"), *sys.argv[1:]],
+            cwd=str(ROOT_DIR),
+            check=False,
+        ).returncode
 
     if sys.argv[1] in ("-h", "--help"):
         print_help(apps)
@@ -61,45 +50,16 @@ def main():
 
     app_name = sys.argv[1].lower()
     app_path = apps.get(app_name)
-
     if app_path is None:
-        print(f"Unknown app: {app_name}", file=sys.stderr)
-        print()
+        print(f"Unknown classic app: {app_name}", file=sys.stderr)
         print_help(apps)
         return 2
 
-    # Import hardware only when an app is actually being launched.
-    try:
-        import boot
-
-        try:
-            boot.app_animation(app_name.capitalize())
-        finally:
-            # Release the boot animation's I2C and GPIO handles before the
-            # application opens its own LCD connection.
-            try:
-                boot.lcd.close(clear=True)
-            except Exception:
-                pass
-            try:
-                boot.buzzer.close()
-            except Exception:
-                pass
-    except ImportError:
-        pass
-    except Exception as error:
-        print(f"Boot animation unavailable: {error}", file=sys.stderr)
-
-    try:
-        completed = subprocess.run(
-            [sys.executable, str(app_path), *sys.argv[2:]],
-            cwd=str(LCDOS_DIR),
-            check=False,
-        )
-        return completed.returncode
-    except OSError as error:
-        print(f"Could not start {app_name}: {error}", file=sys.stderr)
-        return 1
+    return subprocess.run(
+        [PYTHON, str(app_path), *sys.argv[2:]],
+        cwd=str(ROOT_DIR),
+        check=False,
+    ).returncode
 
 
 if __name__ == "__main__":
