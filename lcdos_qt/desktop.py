@@ -247,7 +247,7 @@ class LCDOSDesktop(QMainWindow):
 
     def _position_desktop_icons(self):
         for index, button in enumerate(self.desktop_icons):
-            button.move(18, 18 + index * 82)
+            button.move(18 + (index // 3) * 100, 18 + (index % 3) * 82)
 
     def closeEvent(self, event):
         # Closing LCDOS never powers off or reboots the Ubuntu host.
