@@ -1,29 +1,73 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-set -e
+set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+VENV_DIR="$SCRIPT_DIR/.venv"
+AUTOSTART_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/autostart"
+AUTOSTART_FILE="$AUTOSTART_DIR/lcdos.desktop"
 
-echo "========================"
-echo " Installing LCD OS..."
-echo "========================"
+case "${1:-}" in
+  --remove-autostart)
+    rm -f "$AUTOSTART_FILE"
+    echo "LCDOS autostart entry removed for this user."
+    exit 0
+    ;;
+  ""|--autostart)
+    ;;
+  *)
+    echo "Usage: $0 [--autostart|--remove-autostart]" >&2
+    exit 2
+    ;;
+esac
 
-sudo apt update
+if ! command -v apt-get >/dev/null 2>&1; then
+  echo "LCDOS's Ubuntu installer requires apt-get." >&2
+  exit 1
+fi
 
-sudo apt install -y \
-python3 \
-python3-pygame \
-python3-rplcd \
-python3-gpiozero \
-git \
-i2c-tools
+echo "Installing LCDOS application dependencies."
+echo "This does not replace Ubuntu, remove GNOME, or change the boot process."
 
+sudo apt-get update
+sudo apt-get install -y \
+  python3 \
+  python3-venv \
+  python3-pip \
+  git \
+  libgl1 \
+  libegl1 \
+  libxkbcommon-x11-0 \
+  libxcb-cursor0 \
+  python3-pygame \
+  python3-rplcd \
+  python3-gpiozero \
+  i2c-tools
+
+if [[ ! -x "$VENV_DIR/bin/python" ]]; then
+  python3 -m venv --system-site-packages "$VENV_DIR"
+fi
+
+"$VENV_DIR/bin/python" -m pip install --upgrade pip
+"$VENV_DIR/bin/python" -m pip install -r "$SCRIPT_DIR/requirements-qt.txt"
 
 sudo ln -sfn "$SCRIPT_DIR/lcdos" /usr/local/bin/lcdos
 
-echo ""
-echo "Installation Complete!"
-echo ""
-echo "Run:"
-echo ""
-echo "lcdos"
+if [[ "${1:-}" == "--autostart" ]]; then
+  mkdir -p "$AUTOSTART_DIR"
+  cat > "$AUTOSTART_FILE" <<EOF
+[Desktop Entry]
+Type=Application
+Name=LCDOS
+Comment=Start the LCDOS desktop shell
+Exec=$SCRIPT_DIR/lcdos --fullscreen
+Terminal=false
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=3
+EOF
+  echo "LCDOS will start after this user logs into the graphical desktop."
+fi
+
+echo
+echo "Installation complete."
+echo "Run 'lcdos --windowed' to test, or 'lcdos' for full-screen mode."
