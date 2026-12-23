@@ -21,6 +21,16 @@ case "${1:-}" in
     ;;
 esac
 
+if [[ ! -r /etc/os-release ]]; then
+  echo "Cannot identify this operating system; refusing to install." >&2
+  exit 1
+fi
+. /etc/os-release
+if [[ "${ID:-}" != "ubuntu" ]]; then
+  echo "This LCDOS branch targets Ubuntu, not ${PRETTY_NAME:-this operating system}." >&2
+  echo "No packages or system settings have been changed." >&2
+  exit 1
+fi
 if ! command -v apt-get >/dev/null 2>&1; then
   echo "LCDOS's Ubuntu installer requires apt-get." >&2
   exit 1
