@@ -43,7 +43,6 @@ class LauncherDialog(QDialog):
 
         self.search.textChanged.connect(self.filter_items)
         self.list.itemActivated.connect(self._activate)
-        self.list.itemDoubleClicked.connect(self._activate)
         self._populate()
 
     def _populate(self):
