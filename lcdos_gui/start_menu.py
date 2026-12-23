@@ -38,6 +38,7 @@ CATEGORIES = {
         ("System Monitor", "classic:monitor"),
         ("Network Status", "classic:network"),
         ("System Information", "classic:info"),
+        ("Exit LCDOS", "exit"),
     ],
 }
 
@@ -45,7 +46,7 @@ class StartMenu:
     def __init__(self):
         self.open = False
         self.category = "Accessories"
-        self.rect = pygame.Rect(6, 0, 320, 244)
+        self.rect = pygame.Rect(6, 0, 320, 290)
 
     def toggle(self):
         self.open = not self.open
