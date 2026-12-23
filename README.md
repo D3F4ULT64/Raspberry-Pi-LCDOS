@@ -14,8 +14,11 @@ The active redesign uses **PySide6 / Qt 6** instead of the old Pygame desktop. Q
 - Searchable application launcher.
 - Internal movable/resizable application windows.
 - Built-in Files, Terminal, Text Editor, Calculator and System Information apps.
+- An **embedded Chromium-based web browser**, rendered inside an LCDOS application window using Qt WebEngine. Its cookies and browser cache are stored in the user's LCDOS application data folder.
 - Right-click desktop menu.
 - `Ctrl+Shift+T` opens Terminal, `Ctrl+Space` opens the launcher, and `Ctrl+Alt+Q` exits LCDOS.
+
+The built-in browser uses Qt WebEngine's Chromium engine; it does not open Ubuntu's separate browser window. Search terms entered in the address bar use Google Search, while web addresses open directly.
 
 The built-in Terminal is currently a shell command runner, not a complete terminal emulator. Programs that need a real TTY, such as `nano`, `top` or interactive SSH, are not supported yet. The File Manager opens common text files inside LCDOS; other file types are handed to Ubuntu's default application. Those external applications appear as normal host windows.
 
@@ -43,7 +46,7 @@ cd "$HOME/lcd_os"
 bash install.sh
 ~~~
 
-The installer adds application dependencies, creates a project-local Python virtual environment and installs PySide6 in that environment. Ubuntu's system Python and apt-managed packages are not overwritten.
+The installer adds application dependencies, creates a project-local Python virtual environment and installs PySide6 plus the Qt WebEngine browser module in that environment. Ubuntu's system Python and apt-managed packages are not overwritten.
 
 Start LCDOS:
 
@@ -90,7 +93,7 @@ Run the tests on Ubuntu or another Linux desktop:
 QT_QPA_PLATFORM=offscreen .venv/bin/python -m unittest discover -s tests -v
 ~~~
 
-The Qt test suite creates real widgets using Qt's offscreen platform plugin. It does not replace testing on physical Raspberry Pi hardware, Wayland or X11.
+The Qt test suite creates real widgets using the Qt offscreen platform plugin. It does not replace testing on physical Raspberry Pi hardware, Wayland or X11.
 
 Project layout:
 
@@ -100,6 +103,7 @@ lcd_os/
 ├── lcdos_gui/            # Previous Pygame desktop (legacy)
 ├── lcdos_qt/
 │   ├── apps/              # Built-in Qt applications
+│   │   └── browser.py     # Embedded Chromium-based browser
 │   ├── desktop.py         # Qt desktop shell and internal window manager
 │   ├── launcher.py        # Searchable application launcher
 │   ├── main.py            # Qt application startup
