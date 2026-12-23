@@ -93,6 +93,7 @@ class LCDOSDesktop(QMainWindow):
             ("✎", "Text Editor", "notepad"),
             ("＋", "Calculator", "calculator"),
             ("ⓘ", "System Info", "system"),
+            ("◎", "Web Browser", "browser"),
         ]:
             icon_button = QToolButton(self.workspace.viewport())
             icon_button.setText(f"{symbol}\\n{label}")
@@ -151,7 +152,7 @@ class LCDOSDesktop(QMainWindow):
         quit_shortcut.activated.connect(self.close)
         launcher_shortcut = QShortcut(QKeySequence("Ctrl+Space"), self)
         launcher_shortcut.activated.connect(self.show_launcher)
-        terminal_shortcut = QShortcut(QKeySequence("Ctrl+Alt+T"), self)
+        terminal_shortcut = QShortcut(QKeySequence("Ctrl+Shift+T"), self)
         terminal_shortcut.activated.connect(lambda: self.open_app("terminal"))
 
     def _update_clock(self):
