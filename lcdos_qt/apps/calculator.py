@@ -3,6 +3,7 @@
 import ast
 import operator
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QGridLayout,
     QLineEdit,
@@ -52,7 +53,7 @@ class CalculatorWindow(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.display = QLineEdit()
-        self.display.setAlignment(__import__("PySide6.QtCore", fromlist=["Qt"]).Qt.AlignRight)
+        self.display.setAlignment(Qt.AlignmentFlag.AlignRight)
         self.display.setPlaceholderText("0")
         self.display.returnPressed.connect(self.evaluate)
 
