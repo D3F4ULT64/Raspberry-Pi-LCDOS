@@ -39,17 +39,17 @@ sudo apt-get install -y \
   libegl1 \
   libxkbcommon-x11-0 \
   libxcb-cursor0 \
-  python3-pygame \
-  python3-rplcd \
-  python3-gpiozero \
-  i2c-tools
-
 if [[ ! -x "$VENV_DIR/bin/python" ]]; then
   python3 -m venv --system-site-packages "$VENV_DIR"
 fi
 
 "$VENV_DIR/bin/python" -m pip install --upgrade pip
 "$VENV_DIR/bin/python" -m pip install -r "$SCRIPT_DIR/requirements-qt.txt"
+
+# Optional compatibility packages for the previous Pygame desktop and Pi LCD.
+if ! sudo apt-get install -y python3-pygame python3-rplcd python3-gpiozero i2c-tools; then
+  echo "Optional legacy Pygame/I2C packages were not all available; the Qt desktop is still installed."
+fi
 
 sudo ln -sfn "$SCRIPT_DIR/lcdos" /usr/local/bin/lcdos
 
