@@ -15,7 +15,7 @@ The active redesign uses **PySide6 / Qt 6** instead of the old Pygame desktop. Q
 - Internal movable/resizable application windows.
 - Built-in Files, Terminal, Text Editor, Calculator and System Information apps.
 - Right-click desktop menu.
-- `Ctrl+Alt+T` opens Terminal; `Ctrl+Alt+Q` exits LCDOS.
+- `Ctrl+Shift+T` opens Terminal, `Ctrl+Space` opens the launcher, and `Ctrl+Alt+Q` exits LCDOS.
 
 The built-in Terminal is currently a shell command runner, not a complete terminal emulator. Programs that need a real TTY, such as `nano`, `top` or interactive SSH, are not supported yet. The File Manager opens common text files inside LCDOS; other file types are handed to Ubuntu's default application. Those external applications appear as normal host windows.
 
