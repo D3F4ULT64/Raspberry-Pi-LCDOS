@@ -38,7 +38,7 @@ LCDOS does not install a new kernel, replace the bootloader, change the default 
 Clone the repository into the standard location:
 
 ~~~bash
-git clone https://github.com/D3F4ULT64/Raspberry-Pi-LCDOS.git "$HOME/lcd_os"
+git clone --branch ubuntu-pyside-desktop --single-branch https://github.com/D3F4ULT64/Raspberry-Pi-LCDOS.git "$HOME/lcd_os"
 cd "$HOME/lcd_os"
 bash install.sh
 ~~~
@@ -76,13 +76,11 @@ To exit the desktop and return to the Ubuntu session underneath, use the power m
 This desktop redesign is being developed on the `ubuntu-pyside-desktop` branch:
 
 ~~~bash
-git -C "$HOME/lcd_os" fetch origin
-git -C "$HOME/lcd_os" switch --track origin/ubuntu-pyside-desktop
 git -C "$HOME/lcd_os" pull --ff-only
 bash "$HOME/lcd_os/install.sh"
 ~~~
 
-On later updates, the branch is already selected, so run only `git -C "$HOME/lcd_os" pull --ff-only` followed by the installer.
+The clone command above already checks out the redesign branch. On later updates, run `git -C "$HOME/lcd_os" pull --ff-only` followed by the installer.
 
 ## Development
 
