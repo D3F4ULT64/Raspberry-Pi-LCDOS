@@ -42,7 +42,7 @@ jobs:
       - name: Build the flashable image
         env:
           UBUNTU_VERSION: ${{ inputs.ubuntu_version }}
-        run: sudo --preserve-env=UBUNTU_VERSION ./image/build-image.sh
+        run: sudo env UBUNTU_VERSION="$UBUNTU_VERSION" ./image/build-image.sh
 
       - name: Upload LCDOS image
         uses: actions/upload-artifact@v4
