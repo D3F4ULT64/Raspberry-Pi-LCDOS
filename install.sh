@@ -54,7 +54,8 @@ sudo apt-get install -y \
   libxdamage1 \
   libxrandr2 \
   libgbm1 \
-  libsnappy1v5
+  libsnappy1v5 \
+  libminizip1t64
 
 if [[ ! -x "$VENV_DIR/bin/python" ]]; then
   python3 -m venv --system-site-packages "$VENV_DIR"
