@@ -13,7 +13,7 @@ LCDOS now has a bottom taskbar with pinned launchers and a Raspberry Pi OS-inspi
 - **Games:** Snake, Dice and Car.
 - **System Tools:** System Centre, Recommended Software, Classic Apps, Monitor, Network Status and System Information.
 
-The taskbar keeps the main applications one click away. Press **Esc** to return from an internal app to the desktop.
+The taskbar keeps the main applications one click away and has a permanent **EXIT** button. Select **EXIT** to close LCDOS and return to the Raspberry Pi OS desktop session underneath. You can also choose **Start → System Tools → Exit LCDOS**, press **Ctrl+Alt+Q**, or close the LCDOS window. Press **Esc** to return from an internal app to the LCDOS desktop.
 
 ## Applications
 
@@ -24,6 +24,7 @@ The taskbar keeps the main applications one click away. Press **Esc** to return 
 - **Chromium:** Launches the installed system Chromium executable directly. LCDOS does not embed Chromium or replace its interface. If Chromium is missing, use Recommended Software to install it.
 - **Recommended Software:** Offers optional installation of Chromium, Thonny, Geany, Git, VLC, Audacity, htop and GParted. Selecting Install uses the system's pkexec authentication prompt. If pkexec is unavailable, the app displays the equivalent apt command.
 - **System Centre:** Checks for updates from the configured Git branch. Restart LCDOS after updates so the newly downloaded Python modules are loaded.
+- **Exit LCDOS:** Closes the LCDOS desktop cleanly and returns to the graphical session that launched it. It does not shut down or reboot the Raspberry Pi.
 - **Classic Apps:** Opens the original LCDOS utilities, including Snake, Dice, Car, Clock, Stopwatch, Timer, Monitor, Network and System Information.
 
 The Terminal and Python console execute commands with the current user's permissions. Only run commands you understand.
