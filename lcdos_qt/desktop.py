@@ -33,7 +33,6 @@ class LCDOSDesktop(QMainWindow):
         super().__init__()
         self.setWindowTitle("LCDOS")
         self.setMinimumSize(800, 500)
-        self.setCursor(Qt.CursorShape.ArrowCursor)
         self._build_shell()
         self._install_shortcuts()
         self._clock_timer = QTimer(self)
