@@ -53,7 +53,8 @@ sudo apt-get install -y \
   libxcomposite1 \
   libxdamage1 \
   libxrandr2 \
-  libgbm1
+  libgbm1 \
+  libsnappy1v5
 
 if [[ ! -x "$VENV_DIR/bin/python" ]]; then
   python3 -m venv --system-site-packages "$VENV_DIR"
