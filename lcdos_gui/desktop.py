@@ -40,6 +40,7 @@ def run():
     active_id = "home"
     start_menu = StartMenu()
     apps = {}
+    running = True
 
     def set_status(message):
         nonlocal status
@@ -61,8 +62,12 @@ def run():
             set_status("Could not launch app: " + str(error))
 
     def open_app(app_id):
-        nonlocal active_id
+        nonlocal active_id, running
         start_menu.close()
+
+        if app_id == "exit":
+            running = False
+            return
 
         if app_id == "chromium":
             ok, message = launch_chromium()
@@ -161,7 +166,6 @@ def run():
         draw_text(screen, fonts["small"], "Or use the pinned apps on the taskbar.", 115, 198, MUTED)
         draw_text(screen, fonts["small"], status[:68], 12, CONTENT_HEIGHT - 18, MUTED)
 
-    running = True
     try:
         while running:
             if active_id == "home":
@@ -199,6 +203,12 @@ def run():
                         if selected_app:
                             open_app(selected_app)
                         continue
+
+                if event.type == pygame.KEYDOWN and event.key == pygame.K_q:
+                    required_modifiers = pygame.KMOD_CTRL | pygame.KMOD_ALT
+                    if event.mod & required_modifiers == required_modifiers:
+                        running = False
+                        break
 
                 if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                     if start_menu.open:
