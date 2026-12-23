@@ -51,6 +51,13 @@ class GuiSmokeTests(unittest.TestCase):
         buttons = draw_taskbar(self.surface, self.fonts, "terminal")
         self.assertIn("start", buttons)
         self.assertIn("chromium", buttons)
+        self.assertIn("exit", buttons)
+        self.assertLess(buttons["exit"].right, WIDTH - 4)
+        self.assertGreaterEqual(buttons["exit"].left, buttons["software"].right)
+
+    def test_start_menu_offers_exit(self):
+        from lcdos_gui.start_menu import CATEGORIES
+        self.assertIn(("Exit LCDOS", "exit"), CATEGORIES["System Tools"])
 
 
 if __name__ == "__main__":
