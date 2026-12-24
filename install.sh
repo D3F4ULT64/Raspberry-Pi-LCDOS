@@ -1,29 +1,18 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -euo pipefail
 
-set -e
+cat <<'MESSAGE'
+This branch builds a complete, flashable LCDOS image for Raspberry Pi 5.
+It is not an installer for an existing Ubuntu Desktop installation.
 
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+To build locally:
+  sudo ./image/build-image.sh
 
-echo "========================"
-echo " Installing LCD OS..."
-echo "========================"
+Or use GitHub Actions:
+  Actions -> Build LCDOS Raspberry Pi image -> Run workflow
 
-sudo apt update
-
-sudo apt install -y \
-python3 \
-python3-pygame \
-python3-rplcd \
-python3-gpiozero \
-git \
-i2c-tools
-
-
-sudo ln -sfn "$SCRIPT_DIR/lcdos" /usr/local/bin/lcdos
-
-echo ""
-echo "Installation Complete!"
-echo ""
-echo "Run:"
-echo ""
-echo "lcdos"
+The generated .img.xz file is written to dist/.
+Flash that image to a spare microSD card with Raspberry Pi Imager's
+"Use custom image" option. Do not run this script with sudo on your
+normal operating-system installation.
+MESSAGE

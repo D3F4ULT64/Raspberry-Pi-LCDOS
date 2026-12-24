@@ -1,0 +1,2 @@
+# Minimal Qt modules used by the LCDOS desktop; avoids unused Qt add-on modules.
+PySide6-Essentials>=6.8,<7

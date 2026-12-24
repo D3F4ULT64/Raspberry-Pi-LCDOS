@@ -2,13 +2,15 @@ name: Python validation
 
 on:
   push:
-    branches: [main]
+    branches: [main, ubuntu-pyside-desktop, lcdos-distro-alpha]
   pull_request:
     branches: [main]
 
 jobs:
   compile:
     runs-on: ubuntu-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
     strategy:
       matrix:
         python-version: ["3.11", "3.13"]
@@ -19,10 +21,17 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Install Qt runtime libraries
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0
       - name: Install GUI test dependency
-        run: python -m pip install pygame==2.6.1
+        run: python -m pip install pygame==2.6.1 PySide6==6.10.1
+      - name: Validate shell scripts and launcher
+        run: |
+          bash -n install.sh
+          bash -n image/build-image.sh
+          python lcdos --help
       - name: Compile Python sources
-        run: python -m compileall -q main.py desktop.py boot.py classic_launcher.py apps lcd system lcdos_gui tests
+        run: python -m compileall -q main.py desktop.py boot.py classic_launcher.py apps lcd system lcdos_gui lcdos_qt tests
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
       - name: Validate configuration JSON

@@ -1,127 +1,115 @@
 # LCDOS
 
-**LCDOS v3.0 GUI Alpha** is a lightweight Raspberry Pi desktop environment built with Pygame and a 16×2 I²C LCD boot display.
+**LCDOS 4.1 Raspberry Pi Distro Alpha** is a lightweight Ubuntu-based operating system image for the Raspberry Pi 5. It uses Ubuntu as the Linux foundation and starts the LCDOS PySide6 desktop as the user's graphical session.
 
-## Desktop
+This repository now builds a **flashable disk image**. It is not an installer for an already-installed Ubuntu Desktop system.
 
-LCDOS now has a bottom taskbar with pinned launchers and a Raspberry Pi OS-inspired **Start** menu. The Start menu groups applications into categories:
+## What is included
 
-- **Accessories:** Terminal, Notepad, Calculator and File Manager.
-- **Internet:** Chromium Web Browser.
-- **Programming:** Python Terminal, Thonny and Recommended Software.
-- **Education:** Thonny and Recommended Software.
-- **Games:** Snake, Dice and Car.
-- **System Tools:** System Centre, Recommended Software, Classic Apps, Monitor, Network Status and System Information.
+The image is built from Canonical's official **Ubuntu Server preinstalled Raspberry Pi ARM64 image**. The build adds only the pieces needed to run LCDOS as a desktop:
 
-The taskbar keeps the main applications one click away and has a permanent **EXIT** button. Select **EXIT** to close LCDOS and return to the Raspberry Pi OS desktop session underneath. You can also choose **Start → System Tools → Exit LCDOS**, press **Ctrl+Alt+Q**, or close the LCDOS window. Press **Esc** to return from an internal app to the LCDOS desktop.
+- Ubuntu kernel, Raspberry Pi firmware, bootloader files and Pi 5 hardware support from the official Ubuntu image.
+- Ubuntu's normal system services, cloud-init first-boot setup, networking, storage, users, permissions and apt package management.
+- A minimal Xorg display server, libinput keyboard/mouse support, Openbox window manager and the Qt runtime.
+- LCDOS, installed under `/opt/lcdos` and launched automatically after a user signs in on the local console.
 
-## Applications
+**GNOME and the full Ubuntu Desktop environment are not installed.** The normal Ubuntu Server services and system tools are retained; this project does not remove system packages to make the image smaller.
 
-- **Terminal:** Shell and Python modes. Press **Enter** to add another line and **Ctrl+Enter** to execute the complete multiline block. Use /python and /shell to switch modes, /clear to clear the output, and /help for a reminder. Shell blocks run with Bash; Python blocks run with the system Python interpreter. Each block has a 60-second limit. This is a multiline command terminal, not yet a full interactive TTY emulator, so full-screen programs such as nano are not supported.
-- **Notepad:** Multiline text editor. Ctrl+N creates a note and Ctrl+S saves it. The on-screen New action refuses to discard unsaved changes. New notes are saved to ~/Documents/Untitled.txt.
-- **Calculator:** Basic arithmetic through the keyboard or clickable buttons. It uses a restricted arithmetic parser, not Python eval.
-- **File Manager:** Browse the user's home folder, navigate directories, open text files in Notepad and open other files with the system default application. The LCDOS installation folder and paths outside the home folder are hidden.
-- **Chromium:** Launches the installed system Chromium executable directly. LCDOS does not embed Chromium or replace its interface. If Chromium is missing, use Recommended Software to install it.
-- **Recommended Software:** Offers optional installation of Chromium, Thonny, Geany, Git, VLC, Audacity, htop and GParted. Selecting Install uses the system's pkexec authentication prompt. If pkexec is unavailable, the app displays the equivalent apt command.
-- **System Centre:** Checks for updates from the configured Git branch. Restart LCDOS after updates so the newly downloaded Python modules are loaded.
-- **Exit LCDOS:** Closes the LCDOS desktop cleanly and returns to the graphical session that launched it. It does not shut down or reboot the Raspberry Pi.
-- **Classic Apps:** Opens the original LCDOS utilities, including Snake, Dice, Car, Clock, Stopwatch, Timer, Monitor, Network and System Information.
+The boot flow is intentionally simple: Ubuntu starts its normal text login on the Raspberry Pi's display. On the first login, Ubuntu asks you to replace its temporary password. After login, LCDOS starts full-screen automatically. This avoids shipping a shared permanent password or enabling automatic login.
 
-The Terminal and Python console execute commands with the current user's permissions. Only run commands you understand.
+## Download a prebuilt image
 
-## Requirements
+1. Open the repository's **Actions** tab.
+2. Select **Build LCDOS Raspberry Pi image**.
+3. Click **Run workflow** and choose the Ubuntu LTS version.
+4. When the run finishes, open it and download the `lcdos-raspi5-...` artifact.
+5. Extract nothing: the artifact contains an `.img.xz` disk image. Open Raspberry Pi Imager, choose **Use custom image**, select that file, and write it to a spare microSD card.
 
-- Raspberry Pi OS with a graphical display session
-- Python 3
-- Pygame
-- Git (for in-app updates)
-- RPLCD and gpiozero (for the optional I²C boot display and buzzer)
-- Optional 16×2 character LCD with PCF8574 I²C backpack
+The build workflow currently defaults to Ubuntu 24.04.5 LTS, matching the Ubuntu LTS release used for the initial Pi 5 bring-up. It can also build from Ubuntu 26.04.1 LTS when that release is selected. The image is ARM64 and intended for Raspberry Pi 5.
 
-The core GUI needs Pygame. The LCD boot display additionally needs I²C enabled and the RPLCD/gpiozero packages.
+## First boot
 
-Install system dependencies:
+1. Insert the flashed card into the Raspberry Pi 5 and connect a screen, keyboard and mouse.
+2. Connect Ethernet, or configure Wi-Fi in the image writer's cloud-init customisation options if they are offered for the custom image.
+3. Power on and wait for cloud-init to finish creating the first user.
+4. At the text login, use the default Ubuntu account (`ubuntu` / `ubuntu`) if you did not customise the cloud-init user settings. Ubuntu requires you to change this temporary password at first login.
+5. After signing in, the LCDOS graphical desktop starts automatically.
+
+The image does not contain a fixed LCDOS password and does not enable passwordless automatic login. If the image writer customises the cloud-init username, that account receives LCDOS's login startup configuration too.
+
+Press **Ctrl+Alt+Q** to exit LCDOS and return to the console. To stop automatic startup for your account, run `touch ~/.lcdos-no-autostart` at that console. To re-enable it, run `rm ~/.lcdos-no-autostart`. You can always start the desktop manually with `lcdos`.
+
+## Build the image yourself
+
+The easiest supported build method is GitHub Actions (above). The local builder is intended for an Ubuntu x86-64 machine with root access, QEMU user-mode emulation and binfmt support. It downloads the official Ubuntu image, verifies its SHA256 checksum, mounts the image, installs the minimal LCDOS runtime into the ARM64 root filesystem, and repacks it.
+
+On an Ubuntu x86-64 build machine:
 
 ~~~bash
 sudo apt update
-sudo apt install -y python3 python3-pygame python3-rplcd python3-gpiozero git i2c-tools
+sudo apt install -y qemu-user-static binfmt-support xz-utils curl e2fsprogs util-linux
+sudo update-binfmts --enable qemu-aarch64
+sudo ./image/build-image.sh
 ~~~
 
-Check the LCD address with:
+By default, the output is:
+
+~~~text
+dist/lcdos-24.04.5-raspi5-arm64.img.xz
+dist/lcdos-24.04.5-raspi5-arm64.img.xz.sha256
+~~~
+
+Choose another supported release with:
 
 ~~~bash
-sudo i2cdetect -y 1
+sudo UBUNTU_VERSION=26.04.1 ./image/build-image.sh
 ~~~
 
-The default LCD address is 0x27. Update boot.py if your backpack uses a different address. Raspberry Pi GPIO uses 3.3V logic; ensure the LCD backpack's SDA/SCL signals are safe for 3.3V GPIO.
+The build script verifies the official Ubuntu download before changing it. It does not modify the build host's installed operating system; it only mounts and modifies the image file in its working directory.
 
-## Installation
+## Desktop features
 
-Clone the project into its standard location:
+The active desktop uses **PySide6 / Qt 6** instead of the previous Pygame shell.
+
+- Full-screen desktop with a top panel, clock, launcher and bottom application dock.
+- Searchable application launcher.
+- Movable/resizable internal app windows.
+- Files, Terminal, Text Editor, Calculator and System Information apps.
+- Desktop right-click menu.
+- `Ctrl+Shift+T` opens Terminal, `Ctrl+Space` opens the launcher, and `Ctrl+Alt+Q` exits LCDOS.
+
+The built-in Terminal is currently a shell command runner, not a complete terminal emulator. Programs that require a real TTY (for example, `nano`, `top` or interactive SSH) are not supported inside its window yet. The File Manager opens common text files inside LCDOS; other file types are handed to a suitable system application.
+
+The previous Pygame desktop remains in the source tree for development and comparison. The optional 16x2 I²C LCD and buzzer support is separate from the Qt desktop and is not required to boot the image.
+
+## Development and validation
+
+Run the desktop tests on a Linux machine with Python, PySide6 and Pygame installed:
 
 ~~~bash
-git clone https://github.com/D3F4ULT64/Raspberry-Pi-LCDOS.git "$HOME/lcd_os"
-bash "$HOME/lcd_os/install.sh"
+QT_QPA_PLATFORM=offscreen python -m unittest discover -s tests -v
 ~~~
 
-Start the GUI with:
+The GitHub Actions Python validation checks both the legacy and Qt code. The image-build workflow is separate and is started manually to avoid rebuilding a multi-gigabyte disk image on every code push.
 
-~~~bash
-lcdos
-~~~
-
-You can also run python3 "$HOME/lcd_os/main.py".
-
-The repository does not automatically replace the Raspberry Pi OS boot process. Configure your preferred graphical-session autostart method to run lcdos.
-
-## Updating
-
-From inside LCDOS, open **Start → System Tools → System Centre → Check for Updates**, then restart LCDOS.
-
-For the one-time update from an older version that does not include the new System Centre, run this from an existing shell or SSH session:
-
-~~~bash
-git -C "$HOME/lcd_os" pull --ff-only origin main
-sudo ln -sfn "$HOME/lcd_os/lcdos" /usr/local/bin/lcdos
-~~~
-
-This updates the repository in place; it does not require changing the current working directory.
+**Hardware status:** the image recipe is automated, but every published alpha image still needs a real Raspberry Pi 5 boot test. In particular, HDMI output, mouse/keyboard input, Wi-Fi and Qt's XCB platform must be checked on physical hardware before calling the image stable.
 
 ## Project layout
 
 ~~~text
 lcd_os/
-├── apps/                      # Original LCDOS utility programs
-├── lcdos_gui/
-│   ├── apps/
-│   │   ├── base.py             # Shared app interface
-│   │   ├── browser.py          # System Chromium launcher
-│   │   ├── calculator.py       # Calculator
-│   │   ├── classic.py          # Original utilities launcher
-│   │   ├── file_manager.py     # Home-folder browser
-│   │   ├── notepad.py          # Text editor
-│   │   ├── recommended.py      # Software installer
-│   │   ├── system.py           # System Centre and updater
-│   │   └── terminal.py         # Multiline shell/Python terminal
-│   ├── desktop.py              # Main desktop event loop
-│   ├── start_menu.py           # Categorized Start menu
-│   ├── taskbar.py              # Bottom taskbar
-│   └── theme.py                # Shared UI theme and drawing helpers
-├── boot.py                     # I²C LCD boot animation
-├── config.json
-├── desktop.py                  # Compatibility entry point
-├── install.sh
-├── lcdos                       # Command-line launcher
-└── main.py                     # LCDOS startup
+├── image/
+│   └── build-image.sh       # Build a flashable Ubuntu + LCDOS image
+├── lcdos_qt/                # Active PySide6 desktop and built-in apps
+├── lcdos_gui/               # Previous Pygame desktop
+├── apps/                    # Original utility apps
+├── tests/
+├── .github/workflows/
+│   ├── image-build.yml      # Manual Raspberry Pi image build
+│   └── python-validation.yml
+├── install.sh               # Explains that this branch is image-based
+└── lcdos                    # Desktop launcher
 ~~~
-
-## Troubleshooting
-
-- **Chromium does not open:** install it from Recommended Software, then try again.
-- **Software installation cannot request a password:** install policykit-1 or use the displayed sudo apt install command from a separate shell.
-- **The GUI does not appear:** start LCDOS from a graphical Raspberry Pi OS session and verify that Pygame is installed.
-- **The LCD is blank:** check power, contrast, I²C enablement, wiring and the address shown by i2cdetect.
-- **An update fails:** verify that the project was cloned with Git, that the Pi has internet access, and that the working tree has no conflicting local edits.
 
 ## License
 
