@@ -168,6 +168,19 @@ python3 -m venv --system-site-packages /opt/lcdos/.venv
 /opt/lcdos/.venv/bin/python -m pip install --disable-pip-version-check --no-cache-dir -r /opt/lcdos/requirements-qt.txt
 /opt/lcdos/.venv/bin/python -c "from PySide6.QtWidgets import QApplication; print('PySide6 import OK')"
 
+# Raspberry Pi 5 exposes its 3D renderer and display controller as separate
+# DRM devices. Match the VC4 display controller by driver instead of relying
+# on Xorg's automatic GPU ordering.
+mkdir -p /etc/X11/xorg.conf.d
+cat > /etc/X11/xorg.conf.d/99-vc4.conf <<'XORG'
+Section "OutputClass"
+    Identifier "vc4"
+    MatchDriver "vc4"
+    Driver "modesetting"
+    Option "PrimaryGPU" "true"
+EndSection
+XORG
+
 ln -sfn /opt/lcdos/lcdos /usr/local/bin/lcdos
 chmod 0755 /opt/lcdos/lcdos
 
